@@ -714,13 +714,26 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 99999;
+      z-index: 999999 !important;
       background: rgba(28,22,17,0.78);
       align-items: center;
       justify-content: center;
       backdrop-filter: blur(6px);
       padding: 20px;
       box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .product-modal-backdrop.open,
+    .product-modal-backdrop.active,
+    .product-modal-backdrop[style*="display: flex"],
+    .product-modal-backdrop[style*="display:flex"] {
+      display: flex !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
     }
     .product-modal {
       background: #FFFFFF;
@@ -1006,6 +1019,17 @@
     }
   ]
   </script>
+
+  <script>
+    // Stub temprano para que los clics nunca fallen antes de cargar el script completo
+    window.openProductModal = function(id) {
+      if (window._openProductModalReal) {
+        window._openProductModalReal(id);
+      } else {
+        window._pendingModalId = id;
+      }
+    };
+  </script>
 </head>
 <body>
 
@@ -1183,173 +1207,6 @@
      PRODUCTOS
      ════════════════════════════════════════════════════════ -->
 
-<script>
-  /* ═══ GESTOR GLOBAL DE MODAL DE PRODUCTO (DISPONIBLE DESDE EL PRIMER MOMENTO) ═══ */
-  window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {
-    'shampoo-jamaica': {
-      nombre: 'Shampoo Sólido Jamaica',
-      categoria: 'SHAMPOO SÓLIDO',
-      precio: 'Bs 60,00',
-      img: 'Imagenes/productos/Jamaica.jpg',
-      desc: 'Shampoo para cabello mixto y normal. Con extracto de flor de Jamaica que equilibra el cuero cabelludo graso sin resecar las puntas.',
-      ingredientes: 'Flor de jamaica, tensioactivos vegetales de coco (SCI), arcilla blanca caolín, aceite vegetal puro.',
-      duracion: '50g · Rinde de 35 a 45 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Jamaica (Bs 60).'
-    },
-    'shampoo-romero': {
-      nombre: 'Shampoo Sólido Romero',
-      categoria: 'SHAMPOO SÓLIDO',
-      precio: 'Bs 60,00',
-      img: 'Imagenes/productos/Romeros.jpg',
-      desc: 'Fórmula estimulante y purificante. Fortalece la raíz y reduce el exceso de grasa y la caída con extracto puro de romero boliviano.',
-      ingredientes: 'Romero andino, SCI de coco, arcilla verde purificante, aceite esencial de romero.',
-      duracion: '50g · Rinde de 35 a 45 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Romero (Bs 60).'
-    },
-    'shampoo-coco': {
-      nombre: 'Shampoo Sólido Coco',
-      categoria: 'SHAMPOO SÓLIDO',
-      precio: 'Bs 60,00',
-      img: 'Imagenes/productos/Coco.jpg',
-      desc: 'Nutrición intensa para cabello seco o rizado. Suaviza, aporta elasticidad y brillo sin efecto pesado ni siliconas.',
-      ingredientes: 'Manteca y aceite virgen de coco, SCI vegetal, manteca de cacao pura, proteína de avena.',
-      duracion: '50g · Rinde de 35 a 45 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Coco (Bs 60).'
-    },
-    'acond-melon': {
-      nombre: 'Acondicionador Sólido Melón',
-      categoria: 'ACONDICIONADOR SÓLIDO',
-      precio: 'Bs 60,00',
-      img: 'Imagenes/productos/Melon.jpg',
-      desc: 'Desenredo instantáneo y sedosidad ligera. Para cabello graso o mixto que necesita hidratación sin apelmazar.',
-      ingredientes: 'Manteca de cacao, BTMS vegetal, aceite de jojoba, extracto natural de melón.',
-      duracion: '50g · Rinde hasta 50 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Sólido Melón (Bs 60).'
-    },
-    'acond-uva-jamaica': {
-      nombre: 'Acondicionador Sólido Uva & Jamaica',
-      categoria: 'ACONDICIONADOR SÓLIDO',
-      precio: 'Bs 60,00',
-      img: 'Imagenes/productos/Uva.jpg',
-      desc: 'Hidratación profunda y protección antioxidante para melenas secas, teñidas o castigadas.',
-      ingredientes: 'Aceite de semilla de uva, manteca de karité, extracto de flor de jamaica, provitamina B5.',
-      duracion: '50g · Rinde hasta 50 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Uva & Jamaica (Bs 60).'
-    },
-    'pack-duo-romero-melon': {
-      nombre: 'Pack Dúo Pureza (Romero + Melón)',
-      categoria: 'PACKS DÚO',
-      precio: 'Bs 100,00',
-      img: 'Imagenes/productos/Romeros.jpg',
-      desc: 'El combo ideal para cabello graso o mixto: raíz limpia con romero y puntas suaves con melón.',
-      ingredientes: '1 Shampoo Romero (50g) + 1 Acondicionador Melón (50g).',
-      duracion: '100g total · Más de 40 lavadas completas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Pureza Romero + Melón (Bs 100).'
-    },
-    'pack-duo-coco-melon': {
-      nombre: 'Pack Dúo Hidratación (Coco + Melón)',
-      categoria: 'PACKS DÚO',
-      precio: 'Bs 100,00',
-      img: 'Imagenes/productos/Coco.jpg',
-      desc: 'Hidratación balanceada y brillo radiante: nutrición de coco más la ligereza del melón.',
-      ingredientes: '1 Shampoo Coco (50g) + 1 Acondicionador Melón (50g).',
-      duracion: '100g total · Más de 40 lavadas completas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Hidratación Coco + Melón (Bs 100).'
-    },
-    'pack-duo-jamaica-romero': {
-      nombre: 'Pack Dúo Botánico (Jamaica + Romero)',
-      categoria: 'PACKS DÚO',
-      precio: 'Bs 100,00',
-      img: 'Imagenes/productos/Jamaica.jpg',
-      desc: 'Tratamiento botánico completo: vitalidad y brillo con jamaica, fuerza y purificación con romero.',
-      ingredientes: '1 Shampoo Jamaica (50g) + 1 Shampoo Romero (50g).',
-      duracion: '100g total · Más de 80 lavadas.',
-      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Botánico Jamaica + Romero (Bs 100).'
-    },
-    'manteca-corporal-karite-cacao': {
-      nombre: 'Manteca Corporal',
-      categoria: 'LÍNEA CORPORAL BOTÁNICA',
-      precio: 'Bs 50,00',
-      img: 'Imagenes/galeria/packagin.jpeg',
-      desc: 'Manteca corporal de manzanilla, hidratación profunda y cuidado consciente de la piel.',
-      ingredientes: 'Manzanilla, manteca de copuazú, manteca de cacao pura boliviana, aceites vegetales andinos.',
-      duracion: '120ml · Alta concentración hidratante.',
-      empaque: 'Envase de vidrio retornable / reutilizable',
-      waText: 'Hola LULIS 👋 Quisiera pedir la Manteca Corporal (Bs 50).'
-    }
-  };
-
-  window.openProductModal = function(id) {
-    window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {};
-    var data = window.LULIS_MODAL_DATA[id];
-    if (!data && typeof id === 'string') {
-      var idLower = id.toLowerCase().trim();
-      for (var k in window.LULIS_MODAL_DATA) {
-        var kLower = k.toLowerCase().trim();
-        if (kLower === idLower ||
-            (idLower.includes('manteca') && kLower.includes('manteca')) ||
-            (idLower.includes('jamaica') && kLower.includes('jamaica') && !kLower.includes('uva')) ||
-            (idLower.includes('romero') && kLower.includes('romero') && !kLower.includes('melon')) ||
-            (idLower.includes('coco') && kLower.includes('coco') && !kLower.includes('melon')) ||
-            (idLower.includes('melon') && kLower.includes('melon')) ||
-            (idLower.includes('uva') && kLower.includes('uva'))) {
-          data = window.LULIS_MODAL_DATA[k];
-          break;
-        }
-      }
-    }
-    if (!data) data = window.LULIS_MODAL_DATA['shampoo-jamaica'] || Object.values(window.LULIS_MODAL_DATA)[0];
-    var modal = document.getElementById('productDetailModal');
-    if (!modal) return;
-
-    var imgEl = document.getElementById('modalProductImg');
-    var nameEl = document.getElementById('modalProductName');
-    var catEl = document.getElementById('modalProductCategory');
-    var priceEl = document.getElementById('modalProductPrice');
-    var descEl = document.getElementById('modalProductDesc');
-    var ingEl = document.getElementById('modalProductIngredients');
-    var durEl = document.getElementById('modalProductDuration');
-    var empaqueEl = document.getElementById('modalProductEmpaque');
-    var waBtn = document.getElementById('modalProductWaBtn');
-
-    if (imgEl && data.img) imgEl.src = data.img;
-    if (nameEl) nameEl.textContent = data.nombre || '';
-    if (catEl) catEl.textContent = data.categoria || '';
-    if (priceEl) priceEl.textContent = data.precio || '';
-    if (descEl) descEl.textContent = data.desc || '';
-    if (ingEl) ingEl.textContent = data.ingredientes || '';
-    if (durEl) durEl.textContent = data.duracion || '';
-    if (empaqueEl) {
-      var isManteca = (data.categoria && data.categoria.toLowerCase().includes('manteca')) || (data.nombre && data.nombre.toLowerCase().includes('manteca'));
-      var defEmpaque = isManteca ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.';
-      empaqueEl.textContent = data.empaque || defEmpaque;
-    }
-    if (waBtn) waBtn.href = 'https://wa.me/59173515698?text=' + encodeURIComponent(data.waText || ('Hola LULIS 👋 Quisiera consultar sobre ' + (data.nombre || 'sus productos')));
-
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-  };
-
-  window.closeProductModal = function(e) {
-    var modal = document.getElementById('productDetailModal');
-    if (!modal) return;
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
-  };
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') window.closeProductModal();
-  });
-</script>
-
 <section id="products" class="section" aria-labelledby="products-heading">
   <div class="container">
     <div class="products-header reveal">
@@ -1406,7 +1263,7 @@
                 <div class="product-bottom-row">
                   <div class="product-price-val">Bs 60,00</div>
                   <div class="product-actions-group">
-                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); openProductModal('manteca-corporal-karite-cacao');" aria-label="Ver más información">
                       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                       Más info
                     </button>
@@ -2517,7 +2374,7 @@
 <script src="js/modules/impacto-publico.js" defer></script>
 <script src="js/modules/productos-publico.js?v=20261111_03" defer></script>
 
-<div class="product-modal-backdrop" id="productDetailModal" onclick="closeProductModal(event)">
+<div class="product-modal-backdrop" id="productDetailModal" onclick="closeProductModal(event)" style="z-index:999999;">
   <div class="product-modal" onclick="event.stopPropagation()">
     <button type="button" class="modal-close-btn" onclick="closeProductModal(event)" aria-label="Cerrar detalle">✕</button>
     <div class="modal-img-wrap">
@@ -2544,8 +2401,10 @@
 </div>
 
 <script>
-  /* ═══ LULIS PRODUCT MODAL LOGIC (100% FUNCIONAL Y REACTIVO) ═══ */
-  var LULIS_MODAL_DATA = {
+  /* ═══ GESTOR GLOBAL Y CANÓNICO DE MODAL DE PRODUCTOS LULIS ═══ */
+  window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {};
+
+  var BASE_CATALOG_DATA = {
     'shampoo-jamaica': {
       nombre: 'Shampoo Sólido Jamaica',
       categoria: 'SHAMPOO SÓLIDO',
@@ -2553,8 +2412,9 @@
       img: 'Imagenes/productos/Jamaica.jpg',
       desc: 'Formulado con extracto natural de Flor de Jamaica y manteca pura. Brinda brillo vibrante, fortalecimiento desde la raíz y limpieza equilibrada sin resecar el cuero cabelludo.',
       ingredientes: 'Tensioactivo vegetal de coco (SCI), infusión concentrada de flor de Jamaica, arcilla blanca caolín, aceite de ricino prensado en frío, manteca de cacao.',
-      duracion: '50g · Rinde de 35 a 45 lavadas (equivale a 2–3 botellas de shampoo tradicional).',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Jamaica (Bs 35).'
+      duracion: '50g · Rinde de 35 a 45 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Jamaica (Bs 60).'
     },
     'shampoo-romero': {
       nombre: 'Shampoo Sólido Romero',
@@ -2564,7 +2424,8 @@
       desc: 'Formulado con romero silvestre y menta silvestre. Estimula la microcirculación capilar, previene la caída, fortalece la raíz y regula el exceso de sebo.',
       ingredientes: 'Tensioactivo vegetal de coco (SCI), romero en polvo y aceite esencial de romero, menta silvestre, ortiga verde, aceite de jojoba.',
       duracion: '50g · Rinde de 35 a 45 lavadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Romero (Bs 35).'
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Romero (Bs 60).'
     },
     'shampoo-coco': {
       nombre: 'Shampoo Sólido Coco',
@@ -2574,27 +2435,30 @@
       desc: 'Ultra hidratante para cabellos secos, rizados o dañados. Restaura la elasticidad, suavidad y sedosidad natural con nutrientes botánicos puros.',
       ingredientes: 'Tensioactivo vegetal de coco (SCI), aceite virgen de coco prensado en frío, manteca de karité, proteína de trigo hidrolizada, extracto botánico.',
       duracion: '50g · Rinde de 35 a 45 lavadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Coco (Bs 35).'
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Coco (Bs 60).'
     },
     'acond-melon': {
       nombre: 'Acondicionador Sólido Melón',
       categoria: 'ACONDICIONADOR SÓLIDO',
-      precio: 'Bs 50,00',
+      precio: 'Bs 60,00',
       img: 'Imagenes/productos/Pack_coco_y_melon.jpeg',
       desc: 'Desenredado botánico instantáneo y suavidad profunda sin dejar residuo graso. Deja el cabello ligero, sedoso y perfumado.',
-      ingredientes: 'Manteca de karité pura, extracto de melón, semillas de chía, alcohol cetoestearílico vegetal, vitamina E.',
-      duracion: '50g · Rinde de 40 a 50 lavadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Sólido Melón (Bs 38).'
+      ingredientes: 'Manteca de karité pura, extracto de melón, BTMS vegetal, aceite de jojoba, extracto natural de melón.',
+      duracion: '50g · Rinde hasta 50 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Sólido Melón (Bs 60).'
     },
     'acond-uva-jamaica': {
       nombre: 'Acondicionador Uva & Jamaica',
       categoria: 'ACONDICIONADOR SÓLIDO',
-      precio: 'Bs 50,00',
+      precio: 'Bs 60,00',
       img: 'Imagenes/productos/Pack_jamaica_y_jamaica.jpeg',
       desc: 'Poder antioxidante para cabellos teñidos, tratados o resecos. Sella las cutículas, previene el frizz y potencia el brillo natural.',
       ingredientes: 'Manteca de cacao boliviana, extracto de uva negra, infusión de flor de Jamaica, aceite de argán puro.',
-      duracion: '50g · Rinde de 40 a 50 lavadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Uva & Jamaica (Bs 38).'
+      duracion: '50g · Rinde hasta 50 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Uva & Jamaica (Bs 60).'
     },
     'pack-duo-romero-melon': {
       nombre: 'Pack Dúo Pureza (Romero + Melón)',
@@ -2602,9 +2466,10 @@
       precio: 'Bs 100,00',
       img: 'Imagenes/productos/Pack_romero_y_melon.jpeg',
       desc: 'Rutina capilar integral: Shampoo Romero para purificar y estimular la raíz + Acondicionador Melón para desenredar y sellar puntas.',
-      ingredientes: '1 Shampoo Romero 50g + 1 Acondicionador Melón 50g + Caja plantable con semillas.',
+      ingredientes: '1 Shampoo Romero 50g + 1 Acondicionador Melón 50g + Packaging plantable con semillas.',
       duracion: 'Hasta 90 lavadas combinadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Pureza (Bs 68).'
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Pureza (Bs 100).'
     },
     'pack-duo-coco-melon': {
       nombre: 'Pack Dúo Hidratación (Coco + Melón)',
@@ -2612,9 +2477,10 @@
       precio: 'Bs 100,00',
       img: 'Imagenes/productos/Pack_coco_y_melon.jpeg',
       desc: 'Nutrición máxima para cabellos secos o rizados. Aporta suavidad, brillo y definición sin químicos agresivos.',
-      ingredientes: '1 Shampoo Coco 50g + 1 Acondicionador Melón 50g + Caja plantable con semillas.',
+      ingredientes: '1 Shampoo Coco 50g + 1 Acondicionador Melón 50g + Packaging plantable con semillas.',
       duracion: 'Hasta 90 lavadas combinadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Hidratación (Bs 68).'
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Hidratación (Bs 100).'
     },
     'pack-duo-jamaica-romero': {
       nombre: 'Pack Dúo Botánico (Jamaica + Romero)',
@@ -2622,9 +2488,10 @@
       precio: 'Bs 100,00',
       img: 'Imagenes/productos/Jamaica y romero.jpg',
       desc: 'Dúo de 2 shampoos complementarios: brillo y equilibrio con Jamaica + fuerza y estimulación con Romero.',
-      ingredientes: '1 Shampoo Jamaica 50g + 1 Shampoo Romero 50g + Caja plantable con semillas.',
+      ingredientes: '1 Shampoo Jamaica 50g + 1 Shampoo Romero 50g + Packaging plantable con semillas.',
       duracion: 'Hasta 90 lavadas combinadas.',
-      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Botánico (Bs 65).'
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Botánico (Bs 100).'
     },
     'manteca-corporal-karite-cacao': {
       nombre: 'Manteca Corporal',
@@ -2639,20 +2506,57 @@
     }
   };
 
-  window.openProductModal = function(id) {
-    var data = LULIS_MODAL_DATA[id];
-    if (!data && typeof id === 'string') {
+  // Cargar base si no existen aún
+  for (var k in BASE_CATALOG_DATA) {
+    if (!window.LULIS_MODAL_DATA[k]) {
+      window.LULIS_MODAL_DATA[k] = BASE_CATALOG_DATA[k];
+    }
+  }
+
+  window._openProductModalReal = function(idOrEl) {
+  };
+  window.openProductModal = function(idOrEl) {
+    window._openProductModalReal(idOrEl);
+  };
+  window._openProductModalReal = function(idOrEl) {
+    var id = idOrEl;
+    if (typeof idOrEl !== 'string') {
+      if (idOrEl && idOrEl.getAttribute) {
+        id = idOrEl.getAttribute('data-id') || idOrEl.getAttribute('data-name');
+      } else if (idOrEl && idOrEl.target) {
+        var cardEl = idOrEl.target.closest('.product-card');
+        id = cardEl ? (cardEl.getAttribute('data-id') || cardEl.getAttribute('data-name')) : '';
+      }
+    }
+    id = (id || '').trim();
+
+    var data = window.LULIS_MODAL_DATA[id];
+    if (!data && id) {
       var idLower = id.toLowerCase();
-      for (var k in LULIS_MODAL_DATA) {
-        if (k.toLowerCase() === idLower || (idLower.includes('manteca') && k.toLowerCase().includes('manteca'))) {
-          data = LULIS_MODAL_DATA[k];
+      for (var key in window.LULIS_MODAL_DATA) {
+        var keyLower = key.toLowerCase();
+        if (keyLower === idLower ||
+            (idLower.includes('manteca') && keyLower.includes('manteca')) ||
+            (idLower.includes('jamaica') && keyLower.includes('jamaica') && !keyLower.includes('uva')) ||
+            (idLower.includes('romero') && keyLower.includes('romero') && !keyLower.includes('melon')) ||
+            (idLower.includes('coco') && keyLower.includes('coco') && !keyLower.includes('melon')) ||
+            (idLower.includes('melon') && keyLower.includes('melon')) ||
+            (idLower.includes('uva') && keyLower.includes('uva'))) {
+          data = window.LULIS_MODAL_DATA[key];
           break;
         }
       }
     }
-    if (!data) data = LULIS_MODAL_DATA['shampoo-jamaica'];
+
+    if (!data) {
+      data = window.LULIS_MODAL_DATA['shampoo-jamaica'] || BASE_CATALOG_DATA['shampoo-jamaica'];
+    }
+
     var modal = document.getElementById('productDetailModal');
-    if (!modal) return;
+    if (!modal) {
+      console.error('[Lulis] No se encontró #productDetailModal en el DOM');
+      return;
+    }
 
     var imgEl = document.getElementById('modalProductImg');
     var nameEl = document.getElementById('modalProductName');
@@ -2676,16 +2580,34 @@
       var defEmpaque = isManteca ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.';
       empaqueEl.textContent = data.empaque || defEmpaque;
     }
-    if (waBtn) waBtn.href = 'https://wa.me/59173515698?text=' + encodeURIComponent(data.waText || ('Hola LULIS 👋 Quisiera consultar sobre ' + (data.nombre || 'sus productos')));
+    if (waBtn) {
+      var msg = encodeURIComponent(data.waText || ('Hola LULIS 👋 Quisiera consultar sobre ' + (data.nombre || 'sus productos')));
+      waBtn.href = 'https://wa.me/59173515698?text=' + msg;
+    }
 
+    // ABRIR CON FORZADO TOTAL DE VISIBILIDAD (CLASES Y ESTILOS)
+    modal.classList.add('open');
+    modal.classList.add('active');
     modal.style.display = 'flex';
+    modal.style.opacity = '1';
+    modal.style.visibility = 'visible';
+    modal.style.pointerEvents = 'auto';
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    console.log('✅ Modal LULIS abierto para:', data.nombre);
+    window._pendingModalId = null;
   };
 
   window.closeProductModal = function(e) {
     var modal = document.getElementById('productDetailModal');
     if (!modal) return;
+    modal.classList.remove('open');
+    modal.classList.remove('active');
     modal.style.display = 'none';
+    modal.style.opacity = '0';
+    modal.style.visibility = 'hidden';
+    modal.style.pointerEvents = 'none';
+    modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   };
 
@@ -2693,146 +2615,39 @@
     if (e.key === 'Escape') window.closeProductModal();
   });
 
-  /* ═══ SINCRONIZACIÓN INMEDIATA EN TIEMPO REAL CON FIRESTORE ═══ */
-  (function syncCatalogLive() {
-    const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/lulis-web/databases/(default)/documents/productos';
-    const CACHE_KEY = 'lulis_productos_cache_v2';
-
-    function parseDoc(doc) {
-      const f = doc.fields || {};
-      const getVal = (v) => {
-        if (!v) return null;
-        if (v.stringValue !== undefined) return v.stringValue;
-        if (v.integerValue !== undefined) return parseInt(v.integerValue, 10);
-        if (v.doubleValue !== undefined) return parseFloat(v.doubleValue);
-        if (v.booleanValue !== undefined) return v.booleanValue;
-        if (v.arrayValue !== undefined) return (v.arrayValue.values || []).map(getVal);
-        if (v.mapValue !== undefined) {
-          const m = {};
-          for (const k in v.mapValue.fields) m[k] = getVal(v.mapValue.fields[k]);
-          return m;
-        }
-        return null;
-      };
-      const id = doc.name ? doc.name.split('/').pop() : 'prod_' + Math.random().toString(36).substring(7);
-      const data = { id };
-      for (const k in f) data[k] = getVal(f[k]);
-      data.imagenUrl = data.imagenUrl || data.foto || '';
-      data.categoria = data.categoria || data.tipo || '';
-      data.size = data.size || data.gramos || '50g';
-      return data;
+  /* ═══ DELEGACIÓN GLOBAL DE EVENTOS (GARANTIZA CLIC 100% REACTIVO) ═══ */
+  document.addEventListener('click', function(e) {
+    // 1. Clic en botón "Más info"
+    var moreInfoBtn = e.target.closest('.btn-more-info');
+    if (moreInfoBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var card = moreInfoBtn.closest('.product-card');
+      var id = card ? (card.getAttribute('data-id') || card.getAttribute('data-name')) : 'shampoo-jamaica';
+      window.openProductModal(id);
+      return;
     }
 
-    function formatPrice(p) {
-      if (!p) return 'Bs 60,00';
-      let s = String(p).trim().replace(/^[bB][sS]\.?\s*/, '').replace(/\s*Bs\.?$/, '').trim();
-      if (/^\d+(\.\d+)?$/.test(s)) {
-        return 'Bs ' + parseFloat(s).toFixed(2).replace('.', ',');
-      }
-      return 'Bs ' + s;
+    // 2. Clic en el cuerpo de la tarjeta de producto
+    var card = e.target.closest('.product-card');
+    if (card && !e.target.closest('.btn-wa-compact, a')) {
+      e.preventDefault();
+      var id = card.getAttribute('data-id') || card.getAttribute('data-name');
+      window.openProductModal(id);
     }
+  });
 
-    function detectCategory(p) {
-      const raw = (p.categoria || '').toLowerCase().trim();
-      const n = (p.nombre || '').toLowerCase();
-      if (raw === 'acondicionador' || n.includes('acondicionador')) return 'acondicionador';
-      if (raw === 'pack' || raw === 'duo' || n.includes('pack') || n.includes('dúo') || n.includes('duo') || n.includes('combo')) return 'pack';
-      if (raw === 'manteca' || n.includes('manteca')) return 'manteca';
-      return 'shampoo';
+  // Delegación táctil para móviles (touchend)
+  document.addEventListener('touchend', function(e) {
+    var moreInfoBtn = e.target.closest('.btn-more-info');
+    if (moreInfoBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var card = moreInfoBtn.closest('.product-card');
+      var id = card ? (card.getAttribute('data-id') || card.getAttribute('data-name')) : 'shampoo-jamaica';
+      window.openProductModal(id);
     }
-
-    function applyProductsToDOM(products) {
-      if (!Array.isArray(products) || products.length === 0) return;
-      window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {};
-
-      products.forEach(p => {
-        if (p.disponible === false) return;
-        const nameClean = (p.nombre || '').trim();
-        if (!nameClean) return;
-
-        const cat = detectCategory(p);
-        const priceStr = formatPrice(p.precio);
-        const img = p.imagenUrl && !p.imagenUrl.includes('placeholder') ? p.imagenUrl : null;
-        const size = p.size || '50g';
-
-        // 1. Guardar datos en modal data
-        const modalObj = {
-          nombre: nameClean,
-          categoria: (p.categoriaLabel || cat.toUpperCase()),
-          precio: priceStr,
-          img: img || 'Imagenes/productos/Jamaica.jpg',
-          desc: p.descripcion || p.descripcionLarga || 'Cosmética sólida y consciente formulada botánicamente en Bolivia.',
-          ingredientes: p.ingredientes || 'Tensioactivos vegetales de coco (SCI), arcillas minerales, mantecas y extractos puros.',
-          duracion: p.duracion || (size + ' · Rinde de 35 a 45 lavadas.'),
-          empaque: p.empaque || (cat === 'manteca' || nameClean.toLowerCase().includes('manteca') ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas plantables que puedes plantar tras el uso.'),
-          waText: `Hola LULIS 👋 Quisiera pedir el producto: ${nameClean} (${priceStr}).`
-        };
-
-        window.LULIS_MODAL_DATA[p.id] = modalObj;
-        if (p.slug) window.LULIS_MODAL_DATA[p.slug] = modalObj;
-        window.LULIS_MODAL_DATA[nameClean.toLowerCase()] = modalObj;
-        if (cat === 'manteca' || nameClean.toLowerCase().includes('manteca')) {
-          window.LULIS_MODAL_DATA['manteca-corporal-karite-cacao'] = modalObj;
-          window.LULIS_MODAL_DATA['manteca'] = modalObj;
-        }
-
-        // 2. Buscar tarjeta existente en el DOM y actualizar en vivo
-        const cards = document.querySelectorAll('.product-card');
-        cards.forEach(card => {
-          const cardName = (card.getAttribute('data-name') || '').toLowerCase().trim();
-          const cardId = card.getAttribute('data-id');
-          const pNameLower = nameClean.toLowerCase();
-
-          // Coincidencia exacta o parcial
-          if (cardId === p.id || cardName === pNameLower || (cardName.includes('jamaica') && pNameLower.includes('jamaica') && !cardName.includes('uva')) || (cardName.includes('romero') && pNameLower.includes('romero') && !cardName.includes('mel')) || (cardName.includes('coco') && pNameLower.includes('coco') && !cardName.includes('mel')) || (cardName.includes('manteca') && pNameLower.includes('manteca'))) {
-            // Actualizar ID
-            card.setAttribute('data-id', p.id);
-            card.onclick = function() { window.openProductModal(p.id); };
-
-            // Actualizar precio
-            const priceEl = card.querySelector('.product-price-val');
-            if (priceEl) priceEl.textContent = priceStr;
-
-            // Actualizar imagen
-            if (img) {
-              const imgEl = card.querySelector('.product-img-box img, .product-img img');
-              if (imgEl) imgEl.src = img;
-            }
-
-            // Actualizar botón WhatsApp
-            const waBtn = card.querySelector('.btn-wa-compact, .product-wa');
-            if (waBtn) {
-              const waMsg = encodeURIComponent(`Hola LULIS 👋 Me interesa el producto: ${nameClean} (${size}) por ${priceStr}. ¿Tienen disponibilidad?`);
-              waBtn.href = `https://wa.me/59173515698?text=${waMsg}`;
-            }
-          }
-        });
-      });
-      console.log('✅ Catálogo LULIS sincronizado con Firestore:', products.length, 'productos');
-    }
-
-    // 1. Aplicar de inmediato desde cache local si existe
-    try {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        applyProductsToDOM(JSON.parse(cached));
-      }
-    } catch (_) {}
-
-    // 2. Consultar Firestore REST API
-    fetch(FIRESTORE_URL)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.documents && data.documents.length > 0) {
-          const list = data.documents.map(parseDoc);
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify(list));
-          } catch (_) {}
-          applyProductsToDOM(list);
-        }
-      })
-      .catch(err => console.warn('Sync Firestore catalog error:', err));
-  })();
+  }, { passive: false });
 </script>
 
 </body>
