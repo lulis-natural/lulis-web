@@ -446,6 +446,33 @@
       border-color: rgba(7, 188, 138, 0.3) !important;
       font-weight: 700 !important;
     }
+    .product-actions-group {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    .btn-more-info {
+      background: #FAF8F3 !important;
+      border: 1.5px solid #07BC8A !important;
+      color: #067A5B !important;
+      font-weight: 700 !important;
+      font-size: 0.82rem !important;
+      padding: 7px 12px !important;
+      border-radius: 20px !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
+      transition: all 0.2s ease !important;
+      text-decoration: none !important;
+      line-height: 1 !important;
+    }
+    .btn-more-info:hover, .btn-more-info:active {
+      background: #07BC8A !important;
+      color: #FFFFFF !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 4px 12px rgba(7, 188, 138, 0.35) !important;
+    }
     .product-bottom-row {
       margin-top: auto;
       display: flex;
@@ -1155,6 +1182,174 @@
 <!-- ════════════════════════════════════════════════════════
      PRODUCTOS
      ════════════════════════════════════════════════════════ -->
+
+<script>
+  /* ═══ GESTOR GLOBAL DE MODAL DE PRODUCTO (DISPONIBLE DESDE EL PRIMER MOMENTO) ═══ */
+  window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {
+    'shampoo-jamaica': {
+      nombre: 'Shampoo Sólido Jamaica',
+      categoria: 'SHAMPOO SÓLIDO',
+      precio: 'Bs 60,00',
+      img: 'Imagenes/productos/Jamaica.jpg',
+      desc: 'Shampoo para cabello mixto y normal. Con extracto de flor de Jamaica que equilibra el cuero cabelludo graso sin resecar las puntas.',
+      ingredientes: 'Flor de jamaica, tensioactivos vegetales de coco (SCI), arcilla blanca caolín, aceite vegetal puro.',
+      duracion: '50g · Rinde de 35 a 45 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Jamaica (Bs 60).'
+    },
+    'shampoo-romero': {
+      nombre: 'Shampoo Sólido Romero',
+      categoria: 'SHAMPOO SÓLIDO',
+      precio: 'Bs 60,00',
+      img: 'Imagenes/productos/Romeros.jpg',
+      desc: 'Fórmula estimulante y purificante. Fortalece la raíz y reduce el exceso de grasa y la caída con extracto puro de romero boliviano.',
+      ingredientes: 'Romero andino, SCI de coco, arcilla verde purificante, aceite esencial de romero.',
+      duracion: '50g · Rinde de 35 a 45 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Romero (Bs 60).'
+    },
+    'shampoo-coco': {
+      nombre: 'Shampoo Sólido Coco',
+      categoria: 'SHAMPOO SÓLIDO',
+      precio: 'Bs 60,00',
+      img: 'Imagenes/productos/Coco.jpg',
+      desc: 'Nutrición intensa para cabello seco o rizado. Suaviza, aporta elasticidad y brillo sin efecto pesado ni siliconas.',
+      ingredientes: 'Manteca y aceite virgen de coco, SCI vegetal, manteca de cacao pura, proteína de avena.',
+      duracion: '50g · Rinde de 35 a 45 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Shampoo Sólido Coco (Bs 60).'
+    },
+    'acond-melon': {
+      nombre: 'Acondicionador Sólido Melón',
+      categoria: 'ACONDICIONADOR SÓLIDO',
+      precio: 'Bs 60,00',
+      img: 'Imagenes/productos/Melon.jpg',
+      desc: 'Desenredo instantáneo y sedosidad ligera. Para cabello graso o mixto que necesita hidratación sin apelmazar.',
+      ingredientes: 'Manteca de cacao, BTMS vegetal, aceite de jojoba, extracto natural de melón.',
+      duracion: '50g · Rinde hasta 50 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Sólido Melón (Bs 60).'
+    },
+    'acond-uva-jamaica': {
+      nombre: 'Acondicionador Sólido Uva & Jamaica',
+      categoria: 'ACONDICIONADOR SÓLIDO',
+      precio: 'Bs 60,00',
+      img: 'Imagenes/productos/Uva.jpg',
+      desc: 'Hidratación profunda y protección antioxidante para melenas secas, teñidas o castigadas.',
+      ingredientes: 'Aceite de semilla de uva, manteca de karité, extracto de flor de jamaica, provitamina B5.',
+      duracion: '50g · Rinde hasta 50 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Acondicionador Uva & Jamaica (Bs 60).'
+    },
+    'pack-duo-romero-melon': {
+      nombre: 'Pack Dúo Pureza (Romero + Melón)',
+      categoria: 'PACKS DÚO',
+      precio: 'Bs 100,00',
+      img: 'Imagenes/productos/Romeros.jpg',
+      desc: 'El combo ideal para cabello graso o mixto: raíz limpia con romero y puntas suaves con melón.',
+      ingredientes: '1 Shampoo Romero (50g) + 1 Acondicionador Melón (50g).',
+      duracion: '100g total · Más de 40 lavadas completas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Pureza Romero + Melón (Bs 100).'
+    },
+    'pack-duo-coco-melon': {
+      nombre: 'Pack Dúo Hidratación (Coco + Melón)',
+      categoria: 'PACKS DÚO',
+      precio: 'Bs 100,00',
+      img: 'Imagenes/productos/Coco.jpg',
+      desc: 'Hidratación balanceada y brillo radiante: nutrición de coco más la ligereza del melón.',
+      ingredientes: '1 Shampoo Coco (50g) + 1 Acondicionador Melón (50g).',
+      duracion: '100g total · Más de 40 lavadas completas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Hidratación Coco + Melón (Bs 100).'
+    },
+    'pack-duo-jamaica-romero': {
+      nombre: 'Pack Dúo Botánico (Jamaica + Romero)',
+      categoria: 'PACKS DÚO',
+      precio: 'Bs 100,00',
+      img: 'Imagenes/productos/Jamaica.jpg',
+      desc: 'Tratamiento botánico completo: vitalidad y brillo con jamaica, fuerza y purificación con romero.',
+      ingredientes: '1 Shampoo Jamaica (50g) + 1 Shampoo Romero (50g).',
+      duracion: '100g total · Más de 80 lavadas.',
+      empaque: 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.',
+      waText: 'Hola LULIS 👋 Quisiera pedir el Pack Dúo Botánico Jamaica + Romero (Bs 100).'
+    },
+    'manteca-corporal-karite-cacao': {
+      nombre: 'Manteca Corporal',
+      categoria: 'LÍNEA CORPORAL BOTÁNICA',
+      precio: 'Bs 50,00',
+      img: 'Imagenes/galeria/packagin.jpeg',
+      desc: 'Manteca corporal de manzanilla, hidratación profunda y cuidado consciente de la piel.',
+      ingredientes: 'Manzanilla, manteca de copuazú, manteca de cacao pura boliviana, aceites vegetales andinos.',
+      duracion: '120ml · Alta concentración hidratante.',
+      empaque: 'Envase de vidrio retornable / reutilizable',
+      waText: 'Hola LULIS 👋 Quisiera pedir la Manteca Corporal (Bs 50).'
+    }
+  };
+
+  window.openProductModal = function(id) {
+    window.LULIS_MODAL_DATA = window.LULIS_MODAL_DATA || {};
+    var data = window.LULIS_MODAL_DATA[id];
+    if (!data && typeof id === 'string') {
+      var idLower = id.toLowerCase().trim();
+      for (var k in window.LULIS_MODAL_DATA) {
+        var kLower = k.toLowerCase().trim();
+        if (kLower === idLower ||
+            (idLower.includes('manteca') && kLower.includes('manteca')) ||
+            (idLower.includes('jamaica') && kLower.includes('jamaica') && !kLower.includes('uva')) ||
+            (idLower.includes('romero') && kLower.includes('romero') && !kLower.includes('melon')) ||
+            (idLower.includes('coco') && kLower.includes('coco') && !kLower.includes('melon')) ||
+            (idLower.includes('melon') && kLower.includes('melon')) ||
+            (idLower.includes('uva') && kLower.includes('uva'))) {
+          data = window.LULIS_MODAL_DATA[k];
+          break;
+        }
+      }
+    }
+    if (!data) data = window.LULIS_MODAL_DATA['shampoo-jamaica'] || Object.values(window.LULIS_MODAL_DATA)[0];
+    var modal = document.getElementById('productDetailModal');
+    if (!modal) return;
+
+    var imgEl = document.getElementById('modalProductImg');
+    var nameEl = document.getElementById('modalProductName');
+    var catEl = document.getElementById('modalProductCategory');
+    var priceEl = document.getElementById('modalProductPrice');
+    var descEl = document.getElementById('modalProductDesc');
+    var ingEl = document.getElementById('modalProductIngredients');
+    var durEl = document.getElementById('modalProductDuration');
+    var empaqueEl = document.getElementById('modalProductEmpaque');
+    var waBtn = document.getElementById('modalProductWaBtn');
+
+    if (imgEl && data.img) imgEl.src = data.img;
+    if (nameEl) nameEl.textContent = data.nombre || '';
+    if (catEl) catEl.textContent = data.categoria || '';
+    if (priceEl) priceEl.textContent = data.precio || '';
+    if (descEl) descEl.textContent = data.desc || '';
+    if (ingEl) ingEl.textContent = data.ingredientes || '';
+    if (durEl) durEl.textContent = data.duracion || '';
+    if (empaqueEl) {
+      var isManteca = (data.categoria && data.categoria.toLowerCase().includes('manteca')) || (data.nombre && data.nombre.toLowerCase().includes('manteca'));
+      var defEmpaque = isManteca ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas que puedes plantar tras el uso.';
+      empaqueEl.textContent = data.empaque || defEmpaque;
+    }
+    if (waBtn) waBtn.href = 'https://wa.me/59173515698?text=' + encodeURIComponent(data.waText || ('Hola LULIS 👋 Quisiera consultar sobre ' + (data.nombre || 'sus productos')));
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeProductModal = function(e) {
+    var modal = document.getElementById('productDetailModal');
+    if (!modal) return;
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') window.closeProductModal();
+  });
+</script>
+
 <section id="products" class="section" aria-labelledby="products-heading">
   <div class="container">
     <div class="products-header reveal">
@@ -1208,16 +1403,21 @@
                     <span class="tag-pill">mixto</span> <span class="tag-pill">normal</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 60,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Jamaica%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Jamaica%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Shampoo Sólido Jamaica (50g)"
                      aria-label="Pedir por WhatsApp el Shampoo Sólido Jamaica"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1241,16 +1441,21 @@
                     <span class="tag-pill">graso</span> <span class="tag-pill">mixto</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 60,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Romero%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Romero%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Shampoo Sólido Romero (50g)"
                      aria-label="Pedir por WhatsApp el Shampoo Sólido Romero"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1274,16 +1479,21 @@
                     <span class="tag-pill">seco</span> <span class="tag-pill">rizado</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 60,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Coco%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Shampoo%20S%C3%B3lido%20Coco%20(50g)%20por%2060%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Shampoo Sólido Coco (50g)"
                      aria-label="Pedir por WhatsApp el Shampoo Sólido Coco"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1323,16 +1533,21 @@
                     <span class="tag-pill">graso</span> <span class="tag-pill">mixto</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 50,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Acondicionador%20S%C3%B3lido%20Mel%C3%B3n%20(50g)%20por%2050%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Acondicionador%20S%C3%B3lido%20Mel%C3%B3n%20(50g)%20por%2050%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Acondicionador Sólido Melón (50g)"
                      aria-label="Pedir por WhatsApp el Acondicionador Sólido Melón"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1356,16 +1571,21 @@
                     <span class="tag-pill">seco</span> <span class="tag-pill">dañado</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 50,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Acondicionador%20Uva%20%26%20Jamaica%20(50g)%20por%2050%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Acondicionador%20Uva%20%26%20Jamaica%20(50g)%20por%2050%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Acondicionador Uva & Jamaica (50g)"
                      aria-label="Pedir por WhatsApp el Acondicionador Uva & Jamaica"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1405,16 +1625,21 @@
                     <span class="tag-pill">graso</span> <span class="tag-pill">mixto</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 100,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Pureza%20(Romero%20%2B%20Mel%C3%B3n)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Pureza%20(Romero%20%2B%20Mel%C3%B3n)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Pack Dúo Pureza (Romero + Melón) (50g + 50g)"
                      aria-label="Pedir por WhatsApp el Pack Dúo Pureza (Romero + Melón)"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1438,16 +1663,21 @@
                     <span class="tag-pill">seco</span> <span class="tag-pill">mixto</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 100,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Hidrataci%C3%B3n%20(Coco%20%2B%20Mel%C3%B3n)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Hidrataci%C3%B3n%20(Coco%20%2B%20Mel%C3%B3n)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Pack Dúo Hidratación (Coco + Melón) (50g + 50g)"
                      aria-label="Pedir por WhatsApp el Pack Dúo Hidratación (Coco + Melón)"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1471,16 +1701,21 @@
                     <span class="tag-pill">todos</span> <span class="tag-pill">mixto</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 100,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Bot%C3%A1nico%20(Jamaica%20%2B%20Romero)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Pack%20D%C3%BAo%20Bot%C3%A1nico%20(Jamaica%20%2B%20Romero)%20(50g%20%2B%2050g)%20por%20100%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Pack Dúo Botánico (Jamaica + Romero) (50g + 50g)"
                      aria-label="Pedir por WhatsApp el Pack Dúo Botánico (Jamaica + Romero)"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1520,16 +1755,21 @@
                     <span class="tag-pill">piel seca</span> <span class="tag-pill">todo tipo</span>
                   </div>
                 </div>
-                <div class="product-bottom-row" onclick="event.stopPropagation()">
+                <div class="product-bottom-row">
                   <div class="product-price-val">Bs 42,00</div>
-                  <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Manteca%20Corporal%20Karit%C3%A9%20%26%20Cacao%20(80g)%20por%2042%20Bs..%20%C2%BFTienen%20disponibilidad%3F"
-                     class="btn-wa-compact"
+                  <div class="product-actions-group">
+                    <button type="button" class="btn-more-info" onclick="event.stopPropagation(); var c = this.closest('.product-card'); if (c && c.getAttribute('data-id')) openProductModal(c.getAttribute('data-id'));" aria-label="Ver más información">
+                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      Más info
+                    </button>
+                    <a href="https://wa.me/59173515698?text=Hola%20LULIS%20%F0%9F%91%8B%20Me%20interesa%20el%20producto%3A%20Manteca%20Corporal%20Karit%C3%A9%20%26%20Cacao%20(80g)%20por%2042%20Bs..%20%C2%BFTienen%20disponibilidad%3F" class="btn-wa-compact" onclick="event.stopPropagation()" 
                      data-product="Manteca Corporal Karité & Cacao (80g)"
                      aria-label="Pedir por WhatsApp el Manteca Corporal Karité & Cacao"
                      target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                     Pedir
                   </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -1972,6 +2212,19 @@
       <p style="color:var(--mid); font-size:1rem; line-height:1.6;">Estamos en 3 puntos de La Paz. Pasá, probá las barras y resolvé cualquier duda con quien las hace.</p>
     </div>
 
+    <!-- Selector de puntos de venta superior -->
+    <div class="ubi-tabs-top" role="tablist" aria-label="Puntos de venta de Lulis">
+      <button class="ubi-tab is-active" data-i="0" role="tab" onclick="goToUbicacion(0)">
+        <span class="ubi-tab-dot"></span> Salón María <span class="ubi-tab-badge">Showroom</span>
+      </button>
+      <button class="ubi-tab" data-i="1" role="tab" onclick="goToUbicacion(1)">
+        <span class="ubi-tab-dot"></span> Cultoras <span class="ubi-tab-badge">Punto de venta</span>
+      </button>
+      <button class="ubi-tab" data-i="2" role="tab" onclick="goToUbicacion(2)">
+        <span class="ubi-tab-dot"></span> Mundo Ecológico <span class="ubi-tab-badge">Punto de venta</span>
+      </button>
+    </div>
+
     <div class="ubi-carousel" id="ubicacionesCarousel" data-index="0">
       <button class="ubi-arrow ubi-arrow--prev" type="button" aria-label="Tienda anterior">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
@@ -2030,6 +2283,18 @@
         </article>
       </div>
 
+      
+      <div class="ubi-mobile-nav">
+        <button class="ubi-nav-btn ubi-nav-prev" type="button" onclick="prevUbicacion()" aria-label="Tienda anterior">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Anterior
+        </button>
+        <span class="ubi-nav-count" id="ubiNavCount">1 / 3</span>
+        <button class="ubi-nav-btn ubi-nav-next" type="button" onclick="nextUbicacion()" aria-label="Siguiente tienda">
+          Siguiente
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
       <div class="ubi-dots" role="tablist" aria-label="Tiendas">
         <button class="ubi-dot is-active" data-i="0" role="tab" aria-label="Salón María">Salón María</button>
         <button class="ubi-dot" data-i="1" role="tab" aria-label="Cultoras">Cultoras</button>

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    LULIS — modules/navbar.js
-   Maneja el scroll del navbar y el menú móvil.
+   Maneja el scroll del navbar y el menú móvil con navegación fluida.
    ═══════════════════════════════════════════════════════════ */
 
 (function initNavbar() {
@@ -17,38 +17,56 @@
   }, { passive: true });
 
   /* ── Toggle del menú móvil ── */
-  function toggleMenu() {
-    const isOpen = mobileMenu.classList.toggle('open');
-    document.body.classList.toggle('menu-open', isOpen);
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    hamburger.setAttribute('aria-expanded', String(isOpen));
-    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+  function toggleMenu(forceOpen) {
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !mobileMenu.classList.contains('open');
+    mobileMenu.classList.toggle('open', shouldOpen);
+    document.body.classList.toggle('menu-open', shouldOpen);
+    document.body.style.overflow = shouldOpen ? 'hidden' : '';
+    hamburger.setAttribute('aria-expanded', String(shouldOpen));
+    mobileMenu.setAttribute('aria-hidden', String(!shouldOpen));
   }
 
-  /* Exponer función para los onclick del HTML */
   window.toggleMenu = toggleMenu;
 
-  /* Event listener en el botón hamburger (FIX: no tenía onclick en el HTML) */
   hamburger.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     toggleMenu();
   });
 
-  /* Event listener en el botón cerrar */
   if (closeBtn) {
     closeBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      toggleMenu();
+      toggleMenu(false);
     });
   }
 
-  /* Cerrar al clickear un link del menu */
+  /* Cerrar y navegar suavemente al clickear un link del menu */
   mobileMenu.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      if (mobileMenu.classList.contains('open')) toggleMenu();
-    });
+    const handleMenuClick = (e) => {
+      const href = a.getAttribute('href');
+      toggleMenu(false);
+
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        const targetId = href.substring(1);
+        const targetEl = document.getElementById(targetId) || document.querySelector(href);
+        if (targetEl) {
+          setTimeout(() => {
+            const navH = (navbar && navbar.offsetHeight) || 70;
+            const top = targetEl.getBoundingClientRect().top + window.pageYOffset - navH;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          }, 120);
+        }
+      }
+    };
+
+    a.addEventListener('click', handleMenuClick);
+    a.addEventListener('touchend', (e) => {
+      // Si fue un tap limpio
+      handleMenuClick(e);
+    }, { passive: false });
   });
 
   /* Cerrar al hacer click fuera del menu */
@@ -56,14 +74,14 @@
     if (mobileMenu.classList.contains('open')
         && !mobileMenu.contains(e.target)
         && !hamburger.contains(e.target)) {
-      toggleMenu();
+      toggleMenu(false);
     }
   });
 
   /* Cerrar con tecla Escape */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
-      toggleMenu();
+      toggleMenu(false);
     }
   });
 })();

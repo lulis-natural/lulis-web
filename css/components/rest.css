@@ -600,3 +600,118 @@ footer {
   .container { padding: 0 16px; }
   .section   { padding: 64px 0; }
 }
+
+
+/* ═══ SELECTOR SUPERIOR Y CONTROLES MÓVILES DE PUNTOS DE VENTA ═══ */
+.ubi-tabs-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.ubi-tab {
+  background: #FFFFFF;
+  border: 2px solid #E2D4C3;
+  color: #4A3728;
+  padding: 10px 18px;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.22s ease;
+  box-shadow: 0 4px 14px rgba(95, 15, 63, 0.05);
+}
+.ubi-tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C4B29E;
+  transition: background 0.2s ease;
+}
+.ubi-tab-badge {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #F4EBE1;
+  color: #5F0F3F;
+}
+.ubi-tab:hover {
+  border-color: #5F0F3F;
+  color: #5F0F3F;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(95, 15, 63, 0.12);
+}
+.ubi-tab.is-active {
+  background: #5F0F3F;
+  color: #FFFFFF;
+  border-color: #5F0F3F;
+  box-shadow: 0 6px 20px rgba(95, 15, 63, 0.25);
+}
+.ubi-tab.is-active .ubi-tab-dot {
+  background: #07BC8A;
+}
+.ubi-tab.is-active .ubi-tab-badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.ubi-mobile-nav {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #FAF6EF;
+  border-top: 1.5px solid #EAE0D2;
+}
+.ubi-nav-btn {
+  background: #5F0F3F;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 30px;
+  padding: 9px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(95, 15, 63, 0.2);
+  transition: transform 0.2s, background 0.2s;
+  min-height: 42px;
+}
+.ubi-nav-btn:active {
+  transform: scale(0.96);
+  background: #07BC8A;
+}
+.ubi-nav-count {
+  font-weight: 800;
+  color: #5F0F3F;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 900px) {
+  .ubi-tabs-top {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .ubi-tab {
+    font-size: 0.84rem;
+    padding: 8px 14px;
+  }
+  .ubi-mobile-nav {
+    display: flex;
+  }
+  /* En móvil las flechas flotantes sobre el mapa se ocultan para dar paso a la barra dedicada */
+  .ubi-arrow {
+    display: none !important;
+  }
+}
