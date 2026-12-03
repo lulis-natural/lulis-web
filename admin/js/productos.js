@@ -1,17 +1,27 @@
+/* ═══════════════════════════════════════════════════════════
+   LULIS Admin — productos.js (v11)
+   CRUD completo de productos con Firestore + Compresión Base64
+   (sin dependencia de Firebase Storage; compatible con docs legacy `foto`)
+   ═══════════════════════════════════════════════════════════ */
 
-function updateMargenPreview() {
-  const p = parsePrice($('pPrecio')?.value) || 0;
-  const c = parsePrice($('pCosto')?.value) || 0;
-  const margen = p - c;
-  const pct = p > 0 ? ((margen / p) * 100).toFixed(1) : '0.0';
-  const el = $('pMargenPreview');
-  if (el) {
-    el.textContent = `${fmtBs(margen)} (${pct}%)`;
-    el.style.color = margen >= 0 ? '#059669' : '#DC2626';
-  }
-}
+import {
+  db, signOut,
+  collection, doc,
+  addDoc, updateDoc, deleteDoc,
+  onSnapshot,
+  serverTimestamp
+} from './firebase-init.js';
 
+const COL = 'productos';
+const LOCAL_STORAGE_KEY = 'lulis_productos_cache_v2';
+const $ = (id) => document.getElementById(id);
 
+let allProductos = [];
+let editingId    = null;
+let deleteId     = null;
+let compressedImageDataUrl = null;
+
+/* ─── Utilidades de formato y parsing ───────────────────── */
 function parsePrice(val) {
   if (val == null) return 0;
   if (typeof val === 'number') return isNaN(val) ? 0 : val;
@@ -26,8 +36,8 @@ function parsePrice(val) {
   return isNaN(n) ? 0 : n;
 }
 
-const fmtBs = (n) => 'Bs ' + (Number(n) || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
+const fmtBs = (n) =>
+  'Bs ' + (Number(n) || 0).toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function generateSku(nombre, categoria, size) {
   const clean = (str) => (str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 3);
@@ -36,37 +46,120 @@ function generateSku(nombre, categoria, size) {
   const sizeNum = String(size || '').replace(/\D/g, '') || '50';
   return `${catCode}-${nomCode}-${sizeNum}`;
 }
-﻿/* ═══════════════════════════════════════════════════════════
-   LULIS Admin — productos.js (v10)
-   CRUD completo de productos con Firestore + Storage + Semilla inicial.
-   ═══════════════════════════════════════════════════════════ */
 
-import {
-  db, signOut, uploadFile, deleteFile,
-  collection, doc,
-  addDoc, updateDoc, deleteDoc,
-  query, orderBy, onSnapshot,
-  serverTimestamp
-} from './firebase-init.js';
+function getProductImage(p) {
+  if (!p) return '';
+  const img = (p.imagenUrl && String(p.imagenUrl).trim()) || (p.foto && String(p.foto).trim()) || '';
+  return img;
+}
 
-const COL = 'productos';
-const LOCAL_STORAGE_KEY = 'lulis_productos_cache_v2';
-const $ = (id) => document.getElementById(id);
+function getProductCategory(p) {
+  if (!p) return 'shampoo';
+  const raw = (p.categoria || p.tipo || '').toLowerCase().trim();
+  if (raw) return raw;
+  const n = (p.nombre || '').toLowerCase();
+  if (n.includes('acondicionador')) return 'acondicionador';
+  if (n.includes('pack') || n.includes('dúo') || n.includes('duo')) return 'pack';
+  if (n.includes('manteca')) return 'manteca';
+  return 'shampoo';
+}
 
-let allProductos = [];
-let editingId    = null;
-let deleteId     = null;
-let deleteImgUrl = null;
-let selectedFile = null;
+function getProductSize(p) {
+  if (!p) return '50g';
+  return (p.size || p.gramos || '50g').trim();
+}
+
+function resolvePreviewSrc(url) {
+  if (!url) return '';
+  if (url.startsWith('http') || url.startsWith('/') || url.startsWith('data:')) return url;
+  return '../' + url;
+}
+
+function updateMargenPreview() {
+  const p = parsePrice($('pPrecio')?.value) || 0;
+  const c = parsePrice($('pCosto')?.value) || 0;
+  const margen = p - c;
+  const pct = p > 0 ? ((margen / p) * 100).toFixed(1) : '0.0';
+  const el = $('pMargenPreview');
+  if (el) {
+    el.textContent = `${fmtBs(margen)} (${pct}%)`;
+    el.style.color = margen >= 0 ? '#059669' : '#DC2626';
+  }
+}
 
 function toast(msg, type = '') {
   const t = $('toast');
   if (!t) return;
   t.textContent = msg;
   t.className = `toast show ${type}`;
-  setTimeout(() => t.className = 'toast', 3500);
+  setTimeout(() => t.className = 'toast', 4000);
 }
 
+/* ─── Compresión de imagen vía Canvas (< 200 KB garantizado) ─── */
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = (e) => resolve(e.target.result);
+    r.onerror = () => reject(new Error('No se pudo leer el archivo de imagen'));
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImageDataUrl(dataUrl, maxDim = 800, quality = 0.80) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((maxDim / width) * height);
+          width = maxDim;
+        } else {
+          width = Math.round((maxDim / height) * width);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      try {
+        // Intentar WebP primero (mejor compresión) y fallback a JPEG
+        let out = canvas.toDataURL('image/webp', quality);
+        if (!out.startsWith('data:image/webp')) {
+          out = canvas.toDataURL('image/jpeg', quality);
+        }
+        resolve(out);
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => reject(new Error('La imagen seleccionada no es válida o está dañada'));
+    img.src = dataUrl;
+  });
+}
+
+async function optimizeImageForFirestore(file) {
+  const rawUrl = await readFileAsDataURL(file);
+  const attempts = [
+    { maxDim: 800, quality: 0.82 },
+    { maxDim: 700, quality: 0.72 },
+    { maxDim: 600, quality: 0.62 },
+    { maxDim: 500, quality: 0.52 }
+  ];
+  let result = rawUrl;
+  for (const cfg of attempts) {
+    result = await compressImageDataUrl(rawUrl, cfg.maxDim, cfg.quality);
+    // ~240 KB en texto base64 (muy por debajo del límite de 1 MB de Firestore)
+    if (result.length <= 240000) break;
+  }
+  return result;
+}
+
+/* ─── Inicialización ────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   $('pCategoria')?.addEventListener('change', (e) => {
     const wrap = $('nuevaCategoriaWrap');
@@ -94,13 +187,15 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ─── Suscripción en tiempo real ─────────────────────────── */
 function subscribeProductos() {
   try {
-    const q = query(collection(db, COL), orderBy('orden', 'asc'));
-    onSnapshot(q, (snap) => {
-      allProductos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    // Sin orderBy en la query para no omitir documentos sin campo `orden`
+    onSnapshot(collection(db, COL), (snap) => {
+      allProductos = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (parseInt(a.orden, 10) || 99) - (parseInt(b.orden, 10) || 99));
+
       $('tableLoading').style.display = 'none';
-      
+
       if (allProductos.length === 0) {
-        // Si está vacía la colección en Firestore, cargar fallback local
         cargarFallbackLocal();
       } else {
         guardarEnCacheLocal(allProductos);
@@ -140,20 +235,25 @@ function guardarEnCacheLocal(list) {
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
     localStorage.setItem('lulis_productos_cache_time_v2', Date.now().toString());
-  } catch (_) {}
+  } catch (_) {
+    // Si excede la cuota de localStorage, limpiar el cache para que la web pública lea siempre de Firestore
+    try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch (__) {}
+  }
 }
 
-/* ─── Render tabla ───────────────────────────────────────── */
+/* ─── Render tabla (10 columnas alineadas con productos.html) ─── */
 function renderTable() {
-  const search   = $('searchInput').value.toLowerCase().trim();
-  const cat      = $('filterCat').value;
-  const disp     = $('filterDisp').value;
+  const search = $('searchInput').value.toLowerCase().trim();
+  const cat    = $('filterCat').value;
+  const disp   = $('filterDisp').value;
 
   const filtered = allProductos.filter(p => {
-    const nombre = (p.nombre || '').toLowerCase();
+    const nombre   = (p.nombre || '').toLowerCase();
     const variante = (p.variante || '').toLowerCase();
-    const matchSearch = !search || nombre.includes(search) || variante.includes(search);
-    const matchCat    = !cat    || (p.categoria || '').toLowerCase() === cat.toLowerCase();
+    const sku      = (p.sku || '').toLowerCase();
+    const pCat     = getProductCategory(p);
+    const matchSearch = !search || nombre.includes(search) || variante.includes(search) || sku.includes(search);
+    const matchCat    = !cat || pCat === cat.toLowerCase();
     const matchDisp   = disp === '' || String(p.disponible !== false) === disp;
     return matchSearch && matchCat && matchDisp;
   });
@@ -173,42 +273,51 @@ function renderTable() {
   const bottleIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
 
   tbody.innerHTML = filtered.map(p => {
-    let catBadgeColor = 'badge-purple';
-    if (p.categoria === 'shampoo') catBadgeColor = 'badge-wine';
-    else if (p.categoria === 'acondicionador') catBadgeColor = 'badge-green';
-    else if (p.categoria === 'pack') catBadgeColor = 'badge-orange';
+    const pCat   = getProductCategory(p);
+    const pSize  = getProductSize(p);
+    const imgUrl = getProductImage(p);
+    const precio = parsePrice(p.precio);
+    const costo  = parsePrice(p.costo);
+    const margen = precio - costo;
+    const pct    = precio > 0 ? ((margen / precio) * 100).toFixed(0) : '0';
+    const sku    = p.sku || generateSku(p.nombre, pCat, pSize);
+    const empaque = p.empaque || (pCat === 'manteca' ? 'Envase de vidrio' : 'Papel orgánico');
 
-    const tipos = Array.isArray(p.tipoCabello) ? p.tipoCabello.join(', ') : (p.tipoCabello || '—');
+    let catBadgeColor = 'badge-purple';
+    if (pCat === 'shampoo') catBadgeColor = 'badge-wine';
+    else if (pCat === 'acondicionador') catBadgeColor = 'badge-green';
+    else if (pCat === 'pack') catBadgeColor = 'badge-orange';
 
     return `
     <tr>
       <td>
-        ${p.imagenUrl
-          ? `<img class="product-thumb" src="${p.imagenUrl.startsWith('http') || p.imagenUrl.startsWith('/') ? p.imagenUrl : '../' + p.imagenUrl}" alt="${escapeHtml(p.nombre)}" onerror="this.onerror=null;this.src='../Imagenes/logos/LOGO.jpg'">`
+        ${imgUrl
+          ? `<img class="product-thumb" src="${resolvePreviewSrc(imgUrl)}" alt="${escapeHtml(p.nombre)}" onerror="this.onerror=null;this.src='../Imagenes/logos/LOGO.jpg'">`
           : `<div class="product-thumb-placeholder">${bottleIcon}</div>`}
       </td>
+      <td><code style="font-size:0.78rem;background:#FAF6EF;padding:2px 6px;border-radius:4px;color:var(--wine);font-weight:700">${escapeHtml(sku)}</code></td>
       <td>
         <div class="td-product-name">
           <div>
             <strong>${escapeHtml(p.nombre) || '—'}</strong><br>
-            <small style="color:var(--mid)">${escapeHtml(p.variante) || ''}</small>
+            <small style="color:var(--mid)">${escapeHtml(pSize)}${p.variante ? ' · ' + escapeHtml(p.variante) : ''}</small>
           </div>
         </div>
       </td>
-      <td><span class="badge ${catBadgeColor}">${capitalize(p.categoria) || 'Shampoo'}</span></td>
-      <td><strong>${escapeHtml(p.precio) || '—'}</strong></td>
-      <td><small>${escapeHtml(tipos)}</small></td>
-      <td>${p.badge ? `<span class="badge badge-wine">${escapeHtml(p.badge)}</span>` : '—'}</td>
+      <td><span class="badge ${catBadgeColor}">${capitalize(pCat)}</span></td>
+      <td><strong>${fmtBs(precio)}</strong></td>
+      <td style="color:#B91C1C;font-weight:600">${costo > 0 ? fmtBs(costo) : '<span style="color:#9CA3AF">Sin costo</span>'}</td>
+      <td style="color:${margen >= 0 ? '#059669' : '#DC2626'};font-weight:700">${costo > 0 ? `${fmtBs(margen)} <small>(${pct}%)</small>` : '—'}</td>
+      <td><small style="color:var(--mid)">${escapeHtml(empaque.length > 28 ? empaque.substring(0, 28) + '…' : empaque)}</small></td>
       <td>
         <span class="badge ${p.disponible !== false ? 'badge-green' : 'badge-red'}">
           ${p.disponible !== false ? 'Disponible' : 'Sin stock'}
         </span>
       </td>
-      <td>${p.orden ?? '—'}</td>
       <td>
         <div class="td-actions">
           <button class="btn btn-outline btn-sm btn-icon" onclick="editarProducto('${p.id}')" title="Editar" aria-label="Editar">${editIcon}</button>
-          <button class="btn btn-danger btn-sm btn-icon" onclick="confirmarBorrado('${p.id}','${(p.imagenUrl || '').replace(/'/g, "\\'")}')" title="Eliminar" aria-label="Eliminar">${delIcon}</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="confirmarBorrado('${p.id}')" title="Eliminar" aria-label="Eliminar">${delIcon}</button>
         </div>
       </td>
     </tr>`;
@@ -231,6 +340,7 @@ function openModalNew() {
   if (wrap) wrap.style.display = 'none';
   if ($('pCategoriaNueva')) $('pCategoriaNueva').value = '';
   editingId = null;
+  compressedImageDataUrl = null;
   $('modalTitle').textContent     = 'Nuevo producto';
   $('btnGuardarText').textContent = 'Guardar producto';
   $('productoForm').reset();
@@ -240,6 +350,7 @@ function openModalNew() {
   $('pDestacado').checked         = false;
   $('pOrden').value               = allProductos.length + 1;
   resetUpload();
+  updateMargenPreview();
   $('modalOverlay').classList.add('open');
 }
 
@@ -249,49 +360,61 @@ window.editarProducto = function(id) {
   if (!p) return;
 
   editingId = id;
+  compressedImageDataUrl = null;
+
+  const pCat   = getProductCategory(p);
+  const pSize  = getProductSize(p);
+  const imgUrl = getProductImage(p);
+
   $('modalTitle').textContent     = 'Editar producto';
   $('btnGuardarText').textContent = 'Actualizar producto';
   $('productoId').value           = id;
-  $('imagenUrlActual').value      = p.imagenUrl || '';
+  $('imagenUrlActual').value      = imgUrl;
   $('pNombre').value              = p.nombre || '';
   $('pVariante').value            = p.variante || '';
-  let catOpt = Array.from($('pCategoria').options).find(o => o.value === p.categoria);
-  if (!catOpt && p.categoria) {
+
+  let catOpt = Array.from($('pCategoria').options).find(o => o.value === pCat);
+  if (!catOpt && pCat) {
     const opt = document.createElement('option');
-    opt.value = p.categoria;
-    opt.textContent = p.categoriaLabel || p.categoria;
+    opt.value = pCat;
+    opt.textContent = p.categoriaLabel || capitalize(pCat);
     $('pCategoria').appendChild(opt);
   }
-  $('pCategoria').value           = p.categoria || 'shampoo';
+  $('pCategoria').value = pCat;
+
   const wrapEdit = $('nuevaCategoriaWrap');
   if (wrapEdit) wrapEdit.style.display = 'none';
-  const precioNum = parsePrice(p.precio) || 35;
-  const costoNum  = parsePrice(p.costo) || (precioNum * 0.4);
-  $('pPrecio').value  = precioNum;
-  if ($('pCosto')) $('pCosto').value = costoNum;
-  if ($('pSku')) $('pSku').value = p.sku || generateSku(p.nombre, p.categoria, p.size);
-  if ($('pEmpaque')) $('pEmpaque').value = p.empaque || (p.categoria === 'manteca' ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas plantables');
-  updateMargenPreview();
-  $('pSize').value                = p.size || '50g';
-  $('pDuracion').value            = p.duracion || '';
-  $('pBadge').value               = p.badge || '';
-  $('pTipoCabello').value         = Array.isArray(p.tipoCabello) ? p.tipoCabello.join(', ') : (p.tipoCabello || '');
-  $('pOrden').value               = p.orden ?? '';
-  $('pImgRuta').value             = p.imagenUrl && !p.imagenUrl.startsWith('data:') && !p.imagenUrl.startsWith('http') ? p.imagenUrl : '';
-  $('pDescripcion').value         = p.descripcion || '';
-  $('pDescLarga').value           = p.descripcionLarga || '';
-  $('pIngredientes').value        = p.ingredientes || '';
-  $('pModoUso').value             = p.modoUso || '';
-  $('pDisponible').checked        = p.disponible !== false;
-  $('pDestacado').checked         = !!p.destacado;
 
-  if (p.imagenUrl) {
-    const src = p.imagenUrl.startsWith('http') || p.imagenUrl.startsWith('/') || p.imagenUrl.startsWith('data:') ? p.imagenUrl : '../' + p.imagenUrl;
-    $('previewImg').src = src;
+  const precioNum = parsePrice(p.precio) || 60;
+  const costoNum  = parsePrice(p.costo) || 0;
+  $('pPrecio').value = precioNum;
+  if ($('pCosto')) $('pCosto').value = costoNum;
+  if ($('pSku')) $('pSku').value = p.sku || generateSku(p.nombre, pCat, pSize);
+  if ($('pEmpaque')) {
+    $('pEmpaque').value = p.empaque || (pCat === 'manteca'
+      ? 'Envase de vidrio retornable / reutilizable'
+      : 'Papel orgánico biodegradable con semillas plantables');
+  }
+  updateMargenPreview();
+
+  $('pSize').value         = pSize;
+  $('pDuracion').value     = p.duracion || '';
+  $('pBadge').value        = p.badge || '';
+  $('pTipoCabello').value  = Array.isArray(p.tipoCabello) ? p.tipoCabello.join(', ') : (p.tipoCabello || '');
+  $('pOrden').value        = p.orden ?? '';
+  $('pImgRuta').value      = imgUrl && !imgUrl.startsWith('data:') && !imgUrl.startsWith('http') ? imgUrl : '';
+  $('pDescripcion').value  = p.descripcion || '';
+  $('pDescLarga').value    = p.descripcionLarga || '';
+  $('pIngredientes').value = p.ingredientes || '';
+  $('pModoUso').value      = p.modoUso || '';
+  $('pDisponible').checked = p.disponible !== false;
+  $('pDestacado').checked  = !!p.destacado;
+
+  resetUpload();
+  if (imgUrl) {
+    $('previewImg').src = resolvePreviewSrc(imgUrl);
     $('uploadPreview').style.display = 'inline-block';
     $('uploadArea').style.display    = 'none';
-  } else {
-    resetUpload();
   }
 
   $('modalOverlay').classList.add('open');
@@ -299,14 +422,13 @@ window.editarProducto = function(id) {
 
 /* ─── Guardar / Actualizar ───────────────────────────────── */
 async function guardarProducto() {
-  const nombre      = $('pNombre').value.trim();
-  let categoria   = $('pCategoria').value;
+  const nombre = $('pNombre').value.trim();
+  let categoria = $('pCategoria').value;
   let categoriaLabel = '';
   if (categoria === '__nuevo__') {
     const customName = ($('pCategoriaNueva')?.value || '').trim();
     if (!customName) {
       toast('Escribe el nombre del nuevo bloque', 'error');
-      setBtnLoading(false);
       return;
     }
     categoria = customName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
@@ -315,8 +437,9 @@ async function guardarProducto() {
     categoriaLabel = ({
       shampoo: 'Shampoo Sólido',
       acondicionador: 'Acondicionador Sólido',
-      pack: 'Pack Dúo'
-    })[categoria] || categoria;
+      pack: 'Pack Dúo',
+      manteca: 'Manteca Corporal'
+    })[categoria] || capitalize(categoria);
   }
   const descripcion = $('pDescripcion').value.trim();
 
@@ -328,50 +451,37 @@ async function guardarProducto() {
   setBtnLoading(true);
 
   try {
-    let imagenUrl = $('pImgRuta').value.trim() || $('imagenUrlActual').value;
-    
-    // Subir imagen si seleccionó archivo
-    if (selectedFile) {
-      try {
-        const cleanName = (selectedFile.name || 'foto.jpg').replace(/[^a-zA-Z0-9._-]/g, '');
-        const path = `productos/${Date.now()}_${cleanName}`;
-        
-        // Timeout de 2.5s para no bloquear si Firebase Storage no responde
-        const uploadTask = uploadFile(selectedFile, path, (pct) => {
-          if ($('progressFill')) $('progressFill').style.width = pct + '%';
-          if ($('progressText')) $('progressText').textContent = pct + '%';
-        });
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Storage timeout (usando respaldo de imagen local)')), 2500)
-        );
-
-        imagenUrl = await Promise.race([uploadTask, timeoutPromise]);
-      } catch (uploadErr) {
-        console.warn('Firebase Storage no disponible o timeout. Usando imagen cargada en DataURL/Base64:', uploadErr);
-        if ($('previewImg') && $('previewImg').src && $('previewImg').src.startsWith('data:')) {
-          imagenUrl = $('previewImg').src;
-        }
-      }
-    }
-
-    if (!imagenUrl && $('previewImg') && $('previewImg').src && !$('previewImg').src.includes('placeholder')) {
-      imagenUrl = $('previewImg').src;
-    }
-
-    if (!imagenUrl) {
+    // Prioridad: 1) Nueva imagen comprimida, 2) Ruta manual local, 3) Imagen actual del producto
+    let imagenUrl = '';
+    if (compressedImageDataUrl) {
+      imagenUrl = compressedImageDataUrl;
+    } else if ($('pImgRuta').value.trim()) {
+      imagenUrl = $('pImgRuta').value.trim();
+    } else if ($('imagenUrlActual').value.trim()) {
+      imagenUrl = $('imagenUrlActual').value.trim();
+    } else {
       imagenUrl = 'Imagenes/productos/Jamaica.jpg';
     }
+
+    // Seguridad: garantizar que la imagen no exceda el límite de Firestore (1 MB)
+    if (imagenUrl.length > 750000) {
+      imagenUrl = await compressImageDataUrl(imagenUrl, 600, 0.65);
+    }
+
+    const sizeVal = $('pSize').value.trim() || '50g';
 
     const data = {
       nombre,
       variante:         $('pVariante').value.trim(),
       categoria,
+      tipo:             categoria,
       categoriaLabel,
-      precio:           parsePrice($('pPrecio').value) || 35,
+      precio:           parsePrice($('pPrecio').value) || 60,
       costo:            parsePrice($('pCosto').value) || 0,
-      sku:              $('pSku').value.trim() || generateSku(nombre, categoria, $('pSize')?.value),
+      sku:              $('pSku').value.trim() || generateSku(nombre, categoria, sizeVal),
       empaque:          $('pEmpaque').value.trim() || (categoria === 'manteca' ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas plantables'),
-      size:             $('pSize').value.trim() || '50g',
+      size:             sizeVal,
+      gramos:           sizeVal,
       duracion:         $('pDuracion').value.trim() || '35–45 lavadas',
       badge:            $('pBadge').value || '',
       tipoCabello:      $('pTipoCabello').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
@@ -381,35 +491,30 @@ async function guardarProducto() {
       ingredientes:     $('pIngredientes').value.trim(),
       modoUso:          $('pModoUso').value.trim(),
       imagenUrl,
+      // Limpiar el campo heredado `foto` para evitar duplicar cientos de KB en Firestore
+      foto:             '',
       disponible:       $('pDisponible').checked,
       destacado:        $('pDestacado').checked,
       slug:             slugify(nombre),
       actualizadoEn:    serverTimestamp ? serverTimestamp() : new Date().toISOString()
     };
 
-    let savedToFirestore = false;
-    try {
-      const firestoreTask = (async () => {
-        if (editingId) {
-          await updateDoc(doc(db, COL, editingId), data);
-        } else {
-          data.creadoEn = serverTimestamp ? serverTimestamp() : new Date().toISOString();
-          const docRef = await addDoc(collection(db, COL), data);
-          data.id = docRef.id;
-        }
-      })();
+    const firestoreTask = (async () => {
+      if (editingId) {
+        await updateDoc(doc(db, COL, editingId), data);
+      } else {
+        data.creadoEn = serverTimestamp ? serverTimestamp() : new Date().toISOString();
+        const docRef = await addDoc(collection(db, COL), data);
+        data.id = docRef.id;
+      }
+    })();
 
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Firestore timeout')), 3000)
-      );
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al guardar en Firebase. Verifica tu conexión.')), 20000)
+    );
 
-      await Promise.race([firestoreTask, timeoutPromise]);
-      savedToFirestore = true;
-    } catch (dbErr) {
-      console.warn('Firestore no disponible o tardó demasiado (se guarda en cache local):', dbErr);
-    }
+    await Promise.race([firestoreTask, timeoutPromise]);
 
-    // Actualizar siempre en el array local y sincronizar
     if (editingId) {
       const idx = allProductos.findIndex(x => x.id === editingId);
       if (idx !== -1) {
@@ -417,27 +522,29 @@ async function guardarProducto() {
       } else {
         allProductos.push({ ...data, id: editingId });
       }
-      toast('¡Producto actualizado con éxito! ✅', 'success');
+      toast('¡Producto y foto actualizados en la web! ✅', 'success');
     } else {
-      data.id = data.id || `local-${Date.now()}`;
       allProductos.push(data);
-      toast('¡Producto creado con éxito! ✅', 'success');
+      toast('¡Producto creado y publicado en la web! ✅', 'success');
     }
 
     guardarEnCacheLocal(allProductos);
     renderTable();
     closeModal();
   } catch (err) {
-    console.error(err);
-    toast('Error: ' + err.message, 'error');
+    console.error('[guardarProducto] Error al guardar en Firestore:', err);
+    if (err && err.code === 'permission-denied') {
+      toast('Sin permisos en Firebase. Cierra sesión y vuelve a ingresar como administrador.', 'error');
+    } else {
+      toast('No se pudo guardar en la nube: ' + (err.message || 'Error desconocido'), 'error');
+    }
   } finally {
     setBtnLoading(false);
   }
 }
 
-window.confirmarBorrado = function(id, imgUrl) {
-  deleteId     = id;
-  deleteImgUrl = imgUrl;
+window.confirmarBorrado = function(id) {
+  deleteId = id;
   $('confirmOverlay').classList.add('open');
 };
 
@@ -445,28 +552,21 @@ async function ejecutarBorrado() {
   if (!deleteId) return;
   $('confirmOverlay').classList.remove('open');
   try {
-    try {
-      if (deleteImgUrl && deleteImgUrl.startsWith('http')) {
-        await deleteFile(deleteImgUrl);
-      }
-      await deleteDoc(doc(db, COL, deleteId));
-    } catch (e) {
-      console.warn('Eliminación en Firestore no disponible, actualizando localmente:', e);
-    }
-
+    await deleteDoc(doc(db, COL, deleteId));
     allProductos = allProductos.filter(x => x.id !== deleteId);
     guardarEnCacheLocal(allProductos);
     renderTable();
     toast('Producto eliminado del catálogo', 'success');
   } catch (err) {
-    toast('Error al eliminar: ' + err.message, 'error');
+    console.error('Error al eliminar producto:', err);
+    toast('Error al eliminar en Firebase: ' + (err.message || ''), 'error');
   }
-  deleteId = deleteImgUrl = null;
+  deleteId = null;
 }
 
 /* ─── Cargar Semilla Inicial ─────────────────────────────── */
 async function cargarSemillaInicial() {
-  if (!confirm('¿Deseas restaurar los 8 productos originales en el catálogo? Esto garantizará que todos los productos estén disponibles.')) {
+  if (!confirm('¿Deseas restaurar los 8 productos originales en el catálogo? Esto agregará los productos base a Firestore.')) {
     return;
   }
   setBtnLoading(true);
@@ -475,24 +575,14 @@ async function cargarSemillaInicial() {
     if (!res.ok) throw new Error('No se pudo leer data/products.json');
     const seed = await res.json();
 
-    let uploaded = 0;
     for (const p of seed) {
-      try {
-        const itemData = {
-          ...p,
-          actualizadoEn: serverTimestamp ? serverTimestamp() : new Date().toISOString()
-        };
-        await addDoc(collection(db, COL), itemData);
-        uploaded++;
-      } catch (e) {
-        console.warn('Firestore omitido durante semilla:', e.message);
-      }
+      await addDoc(collection(db, COL), {
+        ...p,
+        actualizadoEn: serverTimestamp ? serverTimestamp() : new Date().toISOString()
+      });
     }
 
-    allProductos = seed;
-    guardarEnCacheLocal(allProductos);
-    renderTable();
-    toast(`Catálogo restaurado (${allProductos.length} productos) ✅`, 'success');
+    toast(`Catálogo base restaurado (${seed.length} productos) ✅`, 'success');
   } catch (err) {
     console.error(err);
     toast('Error restaurando catálogo: ' + err.message, 'error');
@@ -501,13 +591,14 @@ async function cargarSemillaInicial() {
   }
 }
 
-/* ─── Upload Helpers ─────────────────────────────────────── */
+/* ─── Upload Helpers con Compresión Automática ───────────── */
 function initUpload() {
-  const input    = $('imagenFile');
-  const area     = $('uploadArea');
-  const preview  = $('uploadPreview');
+  const input      = $('imagenFile');
+  const area       = $('uploadArea');
+  const preview    = $('uploadPreview');
   const previewImg = $('previewImg');
-  const progress = $('uploadProgress');
+
+  if (!input || !area) return;
 
   input.addEventListener('change', handleFile);
   $('removeImg')?.addEventListener('click', () => {
@@ -527,34 +618,53 @@ function initUpload() {
     }
   });
 
-  function handleFile() {
+  async function handleFile() {
     const file = input.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast('La imagen no puede superar 5 MB', 'error'); return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast('La imagen no puede superar 10 MB', 'error');
+      return;
     }
-    selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      previewImg.src = e.target.result;
+    if (!file.type.startsWith('image/')) {
+      toast('Selecciona un archivo de imagen válido (JPG, PNG o WebP)', 'error');
+      return;
+    }
+
+    if ($('uploadStatusText')) {
+      $('uploadStatusText').style.display = 'block';
+      $('uploadStatusText').textContent = '⏳ Optimizando imagen para la web…';
+    }
+
+    try {
+      const optimized = await optimizeImageForFirestore(file);
+      compressedImageDataUrl = optimized;
+      previewImg.src = optimized;
       preview.style.display = 'inline-block';
       area.style.display    = 'none';
+
+      // Limpiar ruta local manual para que tenga prioridad la foto recién subida
+      if ($('pImgRuta')) $('pImgRuta').value = '';
+
+      const kb = Math.round((optimized.length * 0.75) / 1024);
       if ($('uploadStatusText')) {
         $('uploadStatusText').style.display = 'block';
-        $('uploadStatusText').textContent = '✅ Imagen "' + file.name + '" lista para guardar.';
+        $('uploadStatusText').textContent = `✅ Imagen "${file.name}" optimizada (${kb} KB) y lista para guardar.`;
       }
       if ($('uploadProgress')) $('uploadProgress').classList.remove('show');
-      setBtnLoading(false);
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      console.error('Error optimizando imagen:', err);
+      toast('No se pudo procesar la imagen: ' + (err.message || ''), 'error');
+      resetUpload();
+    }
   }
 }
 
 function resetUpload() {
-  selectedFile = null;
+  compressedImageDataUrl = null;
   if ($('imagenFile')) $('imagenFile').value = '';
   if ($('uploadPreview')) $('uploadPreview').style.display = 'none';
   if ($('uploadArea')) $('uploadArea').style.display = 'block';
+  if ($('uploadStatusText')) $('uploadStatusText').style.display = 'none';
   if ($('uploadProgress')) $('uploadProgress').classList.remove('show');
   if ($('progressFill')) $('progressFill').style.width = '0%';
   if ($('progressText')) $('progressText').textContent = '0%';
@@ -562,18 +672,18 @@ function resetUpload() {
 
 function closeModal() {
   $('modalOverlay').classList.remove('open');
-  editingId    = null;
-  selectedFile = null;
+  editingId = null;
+  compressedImageDataUrl = null;
 }
 
 function setBtnLoading(on) {
-  const btn = $('btnGuardar');
-  const txt = $('btnGuardarText');
+  const btn  = $('btnGuardar');
+  const txt  = $('btnGuardarText');
   const spin = $('btnGuardarSpinner');
   if (btn) btn.disabled = on;
   if (txt) {
     if (on) {
-      txt.textContent = editingId ? 'Guardando cambios...' : 'Creando producto...';
+      txt.textContent = editingId ? 'Guardando cambios…' : 'Creando producto…';
       txt.style.display = 'inline';
     } else {
       txt.textContent = editingId ? 'Actualizar producto' : 'Guardar producto';

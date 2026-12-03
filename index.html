@@ -552,12 +552,34 @@
     }
 
   
-    /* ═══ MARCO DISTINTIVO DE PRODUCTO (NO SE PIERDE CON EL FONDO) ═══ */
+    /* ═══ MARCO DISTINTIVO DE PRODUCTO Y VISUALIZACIÓN PROPORCIONADA ═══ */
+    .product-list {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 315px)) !important;
+      justify-content: center !important;
+      gap: 24px !important;
+      max-width: 1040px !important;
+      margin: 0 auto !important;
+      width: 100% !important;
+    }
+    @media (max-width: 960px) {
+      .product-list {
+        grid-template-columns: repeat(2, minmax(0, 340px)) !important;
+        gap: 18px !important;
+      }
+    }
+    @media (max-width: 620px) {
+      .product-list {
+        grid-template-columns: 1fr !important;
+        max-width: 380px !important;
+        gap: 18px !important;
+      }
+    }
     .product-card {
       background: #FFFFFF !important;
-      border: 2.5px solid #DEC8B0 !important;
-      border-radius: 22px !important;
-      box-shadow: 0 8px 24px rgba(95, 15, 63, 0.08) !important;
+      border: 2px solid #DEC8B0 !important;
+      border-radius: 20px !important;
+      box-shadow: 0 6px 22px rgba(95, 15, 63, 0.07) !important;
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
@@ -565,31 +587,40 @@
       cursor: pointer !important;
     }
     .product-card:hover {
-      transform: translateY(-6px) !important;
+      transform: translateY(-5px) !important;
       border-color: #07BC8A !important;
-      box-shadow: 0 14px 36px rgba(7, 188, 138, 0.22) !important;
+      box-shadow: 0 14px 32px rgba(7, 188, 138, 0.20) !important;
     }
     .product-img-box {
       width: 100% !important;
-      height: 220px !important;
+      aspect-ratio: 4 / 3 !important;
+      height: auto !important;
+      max-height: 250px !important;
+      padding: 0 !important;
       background: #FAF8F3 !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
       overflow: hidden !important;
-      border-bottom: 2px solid #EFE5D7 !important;
+      border-bottom: 1.5px solid #EFE5D7 !important;
+      border-radius: 18px 18px 0 0 !important;
     }
     .product-img-box img {
       width: 100% !important;
       height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
       object-fit: cover !important;
+      object-position: center !important;
+      display: block !important;
+      filter: none !important;
       transition: transform 0.4s ease !important;
     }
     .product-card:hover .product-img-box img {
-      transform: scale(1.06) !important;
+      transform: scale(1.05) !important;
     }
     .product-info-box {
-      padding: 20px 22px !important;
+      padding: 16px 18px 16px !important;
       display: flex !important;
       flex-direction: column !important;
       flex: 1 !important;
@@ -601,24 +632,25 @@
       margin-bottom: 6px !important;
     }
     .product-category-label {
-      font-size: 0.74rem !important;
+      font-size: 0.72rem !important;
       font-weight: 700 !important;
       color: var(--wine) !important;
       letter-spacing: 0.12em !important;
       text-transform: uppercase !important;
     }
     .product-price-val {
-      font-size: 1.35rem !important;
+      font-size: 1.18rem !important;
       font-weight: 800 !important;
       color: var(--wine) !important;
+      white-space: nowrap !important;
     }
     .product-title {
       font-family: var(--ff-display) !important;
-      font-size: 1.25rem !important;
+      font-size: 1.08rem !important;
       font-weight: 800 !important;
       color: #1C1611 !important;
-      line-height: 1.2 !important;
-      margin-bottom: 8px !important;
+      line-height: 1.25 !important;
+      margin-bottom: 6px !important;
     }
 
     /* ═══ DESCRIPCIÓN EN TURQUESA DE LA MARCA (#07BC8A) ═══ */
@@ -627,10 +659,10 @@
       border: 1.5px solid rgba(7, 188, 138, 0.35) !important;
       color: #067A5B !important;
       font-weight: 700 !important;
-      font-size: 0.84rem !important;
+      font-size: 0.82rem !important;
       border-radius: 10px !important;
-      padding: 6px 12px !important;
-      margin: 4px 0 12px !important;
+      padding: 6px 10px !important;
+      margin: 4px 0 10px !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 6px !important;
@@ -640,12 +672,12 @@
       display: flex !important;
       flex-wrap: wrap !important;
       gap: 6px !important;
-      margin-bottom: 18px !important;
+      margin-bottom: 14px !important;
     }
     .tag-pill {
-      font-size: 0.74rem !important;
+      font-size: 0.72rem !important;
       font-weight: 600 !important;
-      padding: 4px 10px !important;
+      padding: 3px 9px !important;
       border-radius: 20px !important;
       background: #FAF6EF !important;
       color: #55443B !important;
@@ -665,22 +697,29 @@
       align-items: center !important;
       justify-content: space-between !important;
       gap: 8px !important;
-      padding-top: 14px !important;
+      padding-top: 12px !important;
       border-top: 1.5px solid #F0E8DC !important;
+    }
+    .product-actions-group {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-shrink: 0 !important;
     }
     .btn-more-info {
       background: #FAF8F3 !important;
       border: 1.5px solid #07BC8A !important;
       color: #067A5B !important;
       font-weight: 700 !important;
-      font-size: 0.82rem !important;
-      padding: 7px 12px !important;
+      font-size: 0.78rem !important;
+      padding: 7px 10px !important;
       border-radius: 20px !important;
       cursor: pointer !important;
       transition: all 0.22s ease !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 4px !important;
+      white-space: nowrap !important;
     }
     .btn-more-info:hover {
       background: #07BC8A !important;
@@ -691,23 +730,24 @@
     .btn-wa-compact {
       background: #25D366 !important;
       color: #FFFFFF !important;
-      font-size: 0.84rem !important;
+      font-size: 0.78rem !important;
       font-weight: 700 !important;
-      padding: 8px 15px !important;
+      padding: 7px 12px !important;
       border-radius: 30px !important;
       text-decoration: none !important;
       display: inline-flex !important;
       align-items: center !important;
       gap: 5px !important;
-      box-shadow: 0 3px 12px rgba(37, 211, 102, 0.32) !important;
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.30) !important;
       transition: transform 0.2s, box-shadow 0.2s !important;
+      white-space: nowrap !important;
     }
     .btn-wa-compact:hover {
       transform: translateY(-2px) !important;
-      box-shadow: 0 5px 16px rgba(37, 211, 102, 0.45) !important;
+      box-shadow: 0 5px 14px rgba(37, 211, 102, 0.42) !important;
     }
 
-      .product-badge { display: none !important; }
+    .product-badge { display: none !important; }
   
     /* ═══ MODAL DE PRODUCTO (DESKTOP & MÓVIL) ═══ */
     .product-modal-backdrop {
@@ -905,7 +945,7 @@
   </style>
 
   <!-- main.css cargado de forma NO bloqueante (print trick) -->
-  <link rel="stylesheet" href="css/main.css?v=16">
+  <link rel="stylesheet" href="css/main.css?v=17">
 
   <!-- ═══ SCHEMA.ORG — LocalBusiness + ItemList de productos -->
   <script type="application/ld+json">
@@ -2372,7 +2412,7 @@
 <script src="js/modules/faq.js" defer></script>
 <script src="js/modules/form.js" defer></script>
 <script src="js/modules/impacto-publico.js" defer></script>
-<script src="js/modules/productos-publico.js?v=20261111_03" defer></script>
+<script src="js/modules/productos-publico.js?v=20261202" defer></script>
 
 <div class="product-modal-backdrop" id="productDetailModal" onclick="closeProductModal(event)" style="z-index:999999;">
   <div class="product-modal" onclick="event.stopPropagation()">

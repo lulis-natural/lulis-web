@@ -126,30 +126,38 @@
   border-radius: 50px;
 }
 
-/* ─── GRILLA DE PRODUCTOS (2 POR FILA / CATEGORÍA) ─── */
+/* ─── GRILLA DE PRODUCTOS (3 COLUMNAS PROPORCIONADAS EN DESKTOP) ─── */
 .product-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 460px));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 315px));
   justify-content: center;
-  gap: 30px;
+  gap: 24px;
   width: 100%;
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 960px) {
   .product-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 340px));
     gap: 20px;
   }
 }
 
-/* ─── TARJETA DE PRODUCTO ESTILO NATURAL FARMA ─── */
+@media (max-width: 620px) {
+  .product-list {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    gap: 18px;
+  }
+}
+
+/* ─── TARJETA DE PRODUCTO ─── */
 .product-card {
   background: #ffffff;
   border-radius: 20px;
-  border: 1px solid #ECE4D8;
-  box-shadow: 0 4px 18px rgba(28, 22, 17, 0.04);
+  border: 1.5px solid #E5D6C3;
+  box-shadow: 0 6px 20px rgba(28, 22, 17, 0.06);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -160,33 +168,38 @@
 }
 .product-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 14px 30px rgba(28, 22, 17, 0.10);
-  border-color: rgba(95, 15, 63, 0.3);
+  box-shadow: 0 14px 30px rgba(28, 22, 17, 0.12);
+  border-color: #07BC8A;
 }
 
-/* 1. Contenedor Superior: Caja de Foto Centrada (Como en referencia) */
+/* 1. Contenedor Superior: Foto a cuadro completo 4:3 (sin recortes ni márgenes vacíos) */
 .product-img-box {
-  background: #F7F3EB;
-  height: 195px;
+  background: #FAF8F3;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 250px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 0;
   overflow: hidden;
   border-radius: 18px 18px 0 0;
+  border-bottom: 1.5px solid #EFE5D7;
 }
 .product-img-box img {
-  max-height: 155px;
-  max-width: 85%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  transition: transform 0.35s ease;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.08));
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.38s ease;
+  filter: none;
 }
 .product-card:hover .product-img-box img {
-  transform: scale(1.08);
+  transform: scale(1.05);
 }
 
 /* Badges sobre la foto */

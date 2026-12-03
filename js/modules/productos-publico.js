@@ -1,9 +1,9 @@
-﻿/* ═══════════════════════════════════════════════════════════
-   LULIS — modules/productos-publico.js (v12)
+/* ═══════════════════════════════════════════════════════════
+   LULIS — modules/productos-publico.js (v13)
    Sincronización en vivo con Firestore REST API + LocalStorage
    - Filtro interactivo con redirección suave al bloque de categoría
-   - Grilla de 2 productos por categoría
-   - Sincronización automática de precios, imágenes y stock
+   - Grilla responsiva y proporcionada por categoría
+   - Sincronización inmediata de fotos, precios, empaque y stock
    - Apertura reactiva de modal con los datos en vivo
    ═══════════════════════════════════════════════════════════ */
 
@@ -13,7 +13,7 @@
   const WRAP_ID = 'productos-wrap';
   const FILTERS_ID = 'catalogFilters';
   const CACHE_KEY = 'lulis_productos_cache_v2';
-  const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/lulis-web/databases/(default)/documents/productos';
+  const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/lulis-web/databases/(default)/documents/productos?pageSize=100';
 
   /* ── 1. Helper para decodificar Firestore REST API ── */
   function parseFirestoreDoc(doc) {
@@ -38,17 +38,19 @@
     for (const k in fields) {
       data[k] = getVal(fields[k]);
     }
-    data.imagenUrl = data.imagenUrl || data.foto || '';
-    data.categoria = data.categoria || data.tipo || '';
-    data.size = data.size || data.gramos || '50g';
+    const imgUrl = (data.imagenUrl && String(data.imagenUrl).trim()) || '';
+    const fotoUrl = (data.foto && String(data.foto).trim()) || '';
+    data.imagenUrl = imgUrl || fotoUrl;
+    data.categoria = (data.categoria && String(data.categoria).trim()) || (data.tipo && String(data.tipo).trim()) || '';
+    data.size = (data.size && String(data.size).trim()) || (data.gramos && String(data.gramos).trim()) || '50g';
     return data;
   }
 
   /* ── 2. Detección Inteligente de Categoría ── */
   function detectCategory(p) {
-    const rawCat = (p.categoria || '').toLowerCase().trim();
+    const rawCat = (p.categoria || p.tipo || '').toLowerCase().trim();
     const name = (p.nombre || '').toLowerCase();
-    
+
     if (rawCat === 'acondicionador' || name.includes('acondicionador')) return 'acondicionador';
     if (rawCat === 'pack' || rawCat === 'duo' || name.includes('pack') || name.includes('dúo') || name.includes('duo') || name.includes('combo')) return 'pack';
     if (rawCat === 'manteca' || name.includes('manteca')) return 'manteca';
@@ -77,7 +79,10 @@
   }
 
   /* ── 4. URL de Imagen Segura ── */
-  function getImgSrc(url) {
+  function getImgSrc(p) {
+    const url = typeof p === 'string'
+      ? p.trim()
+      : ((p && p.imagenUrl && String(p.imagenUrl).trim()) || (p && p.foto && String(p.foto).trim()) || '');
     if (!url) return 'Imagenes/productos/Jamaica.jpg';
     if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('/')) return url;
     return url;
@@ -94,13 +99,13 @@
       .replace(/\-\-+/g, '-');
   }
 
-    /* ── 5. Renderizado de Tarjeta Individual (Grilla de 2) ── */
+  /* ── 5. Renderizado de Tarjeta Individual ── */
   function renderCardHtml(p) {
     const cat = detectCategory(p);
     const priceStr = formatPrice(p.precio);
-    const imgSrc = getImgSrc(p.imagenUrl);
+    const imgSrc = getImgSrc(p);
     const tags = Array.isArray(p.tipoCabello) ? p.tipoCabello : (p.tipoCabello ? [p.tipoCabello] : []);
-    const size = p.size || '50g';
+    const size = p.size || p.gramos || '50g';
     const waMsg = encodeURIComponent(`Hola LULIS 👋 Me interesa el producto: ${p.nombre} (${size}) por ${priceStr}. ¿Tienen disponibilidad?`);
     const tagsHtml = tags.map(t => `<span class="tag-pill">${t}</span>`).join(' ');
     const cardId = p.id || slugify(p.nombre);
@@ -162,35 +167,34 @@
       manteca: []
     };
 
-    // Ordenar productos
     const sorted = [...products].sort((a, b) => (parseInt(a.orden, 10) || 99) - (parseInt(b.orden, 10) || 99));
 
     sorted.forEach(p => {
-      if (p.disponible === false) return; // omitir no disponibles
+      if (p.disponible === false) return;
 
       const cat = detectCategory(p);
       if (!groups[cat]) groups[cat] = [];
       groups[cat].push(p);
 
-      // Registrar datos completos en el modal
       const priceStr = formatPrice(p.precio);
+      const size = p.size || p.gramos || '50g';
       const cardId = p.id || slugify(p.nombre);
       const modalPayload = {
         nombre: p.nombre,
         categoria: (p.categoriaLabel || cat.toUpperCase()),
         precio: priceStr,
-        img: getImgSrc(p.imagenUrl),
+        img: getImgSrc(p),
         desc: p.descripcion || p.descripcionLarga || 'Cosmética capilar botánica y sólida.',
         ingredientes: p.ingredientes || 'Tensioactivos vegetales de coco (SCI), mantecas puras y extractos botánicos.',
-        duracion: p.duracion || (p.size || '50g') + ' · Rinde de 35 a 45 lavadas.',
-        empaque: p.empaque || (cat === 'manteca' || (p.nombre || '').toLowerCase().includes('manteca') ? 'Envase de vidrio retornable / reutilizable' : 'Papel orgánico biodegradable con semillas plantables que puedes plantar tras el uso.'),
-        waText: `Hola LULIS 👋 Quisiera pedir el producto: ${p.nombre} (${priceStr}).`
+        duracion: p.duracion || size + ' · Rinde de 35 a 45 lavadas.',
+        empaque: p.empaque || (cat === 'manteca' || (p.nombre || '').toLowerCase().includes('manteca')
+          ? 'Envase de vidrio retornable / reutilizable'
+          : 'Papel orgánico biodegradable con semillas plantables que puedes plantar tras el uso.'),
+        waText: `Hola LULIS 👋 Quisiera pedir el producto: ${p.nombre} (${size}, ${priceStr}).`
       };
 
       window.LULIS_MODAL_DATA[cardId] = modalPayload;
       if (p.id) window.LULIS_MODAL_DATA[p.id] = modalPayload;
-      window.LULIS_MODAL_DATA[slugify(p.nombre)] = modalPayload;
-      window.LULIS_MODAL_DATA[(p.nombre || '').toLowerCase()] = modalPayload;
       if (cat === 'manteca' || (p.nombre || '').toLowerCase().includes('manteca')) {
         window.LULIS_MODAL_DATA['manteca-corporal-karite-cacao'] = modalPayload;
         window.LULIS_MODAL_DATA['manteca'] = modalPayload;
@@ -201,7 +205,13 @@
     const filtersContainer = document.getElementById(FILTERS_ID);
     if (!wrap) return;
 
-    // Renderizar cada grupo existente
+    const filterLabels = {
+      shampoo: 'Shampoos',
+      acondicionador: 'Acondicionadores',
+      pack: 'Packs y Dúos',
+      manteca: 'Mantecas Corporales'
+    };
+
     Object.keys(groups).forEach(cat => {
       const listEl = document.getElementById(`list-${cat}`);
       const items = groups[cat];
@@ -209,16 +219,25 @@
       if (listEl && items.length > 0) {
         listEl.innerHTML = items.map(renderCardHtml).join('');
 
-        // Actualizar contador del bloque
         const block = wrap.querySelector(`.category-block[data-category="${cat}"]`);
         if (block) {
           const countEl = block.querySelector('.category-block-count, .category-box-count');
           if (countEl) {
-            countEl.textContent = `${items.length} ${cat === 'pack' ? 'packs' : 'variedades'}`;
+            const unidad = cat === 'pack'
+              ? (items.length === 1 ? 'pack' : 'packs')
+              : (items.length === 1 ? 'variedad' : 'variedades');
+            countEl.textContent = `${items.length} ${unidad}`;
+          }
+        }
+
+        // Actualizar contador en botón de filtro
+        if (filtersContainer) {
+          const filterBtn = filtersContainer.querySelector(`[data-filter="${cat}"]`);
+          if (filterBtn && filterLabels[cat]) {
+            filterBtn.textContent = `${filterLabels[cat]} (${items.length})`;
           }
         }
       } else if (!listEl && items.length > 0) {
-        // Nueva categoría creada desde el panel admin
         const catTitle = cat.charAt(0).toUpperCase() + cat.slice(1);
         const newBlock = document.createElement('div');
         newBlock.className = 'category-block reveal visible';
@@ -226,13 +245,12 @@
         newBlock.innerHTML = `
           <div class="category-block-header">
             <div class="category-block-header-left">
-              
               <div>
-                <h3 class="category-block-title">${catTitle} Sólidos</h3>
-                <span class="category-block-sub">Nueva línea botánica consciente</span>
+                <h3 class="category-block-title">${catTitle}</h3>
+                <span class="category-block-sub">Línea botánica consciente</span>
               </div>
             </div>
-            <span class="category-block-count">${items.length} variedades</span>
+            <span class="category-block-count">${items.length} ${items.length === 1 ? 'variedad' : 'variedades'}</span>
           </div>
           <div class="product-list" id="list-${cat}">
             ${items.map(renderCardHtml).join('')}
@@ -240,7 +258,6 @@
         `;
         wrap.appendChild(newBlock);
 
-        // Añadir botón en los filtros
         if (filtersContainer && !filtersContainer.querySelector(`[data-filter="${cat}"]`)) {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -264,7 +281,6 @@
     const blocks = wrap.querySelectorAll('.category-block');
 
     buttons.forEach(btn => {
-      // Remover listener previo para evitar duplicados
       btn.onclick = (e) => {
         e.preventDefault();
         const filter = btn.getAttribute('data-filter') || 'all';
@@ -302,9 +318,9 @@
     });
   }
 
-  /* ── 8. Carga Sincronizada (Firestore REST API + LocalStorage) ── */
+  /* ── 8. Carga Sincronizada (Firestore REST API en vivo + Cache seguro) ── */
   async function syncProducts() {
-    // 1. Cargar inmediatamente desde cache si existe
+    // 1. Pintado rápido inicial desde cache local si existe
     try {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
@@ -315,20 +331,30 @@
       }
     } catch (_) {}
 
-    // 2. Consulta en vivo a Firestore REST API
+    // 2. Consulta SIEMPRE en vivo a Firestore REST API (sin caché HTTP del navegador)
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-      const res = await fetch(FIRESTORE_URL, { signal: controller.signal });
+      const res = await fetch(FIRESTORE_URL, {
+        signal: controller.signal,
+        cache: 'no-store'
+      });
       clearTimeout(timeoutId);
 
       if (res.ok) {
         const data = await res.json();
         if (data && data.documents && data.documents.length > 0) {
           const liveList = data.documents.map(parseFirestoreDoc);
-          localStorage.setItem(CACHE_KEY, JSON.stringify(liveList));
+          // Renderizar SIEMPRE primero los datos en vivo antes de tocar localStorage
           renderLiveCatalog(liveList);
+
+          // Guardar en localStorage aislado para que QuotaExceededError nunca rompa el renderizado
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(liveList));
+          } catch (_) {
+            try { localStorage.removeItem(CACHE_KEY); } catch (__) {}
+          }
         }
       }
     } catch (err) {
@@ -336,7 +362,6 @@
     }
   }
 
-  // Inicializar al cargar el DOM
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       initFilters();
